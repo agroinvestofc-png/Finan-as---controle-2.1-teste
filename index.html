@@ -1,910 +1,999 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Finanças · Controle</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5">
+  <title>Finanças · Controle Total</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
   <style>
-    :root {
-      --bg: #0f172a;
-      --panel: #111827;
-      --panel-2: #1f2937;
-      --text: #e5e7eb;
-      --muted: #94a3b8;
-      --accent: #22c55e;
-      --danger: #ef4444;
-      --warning: #f59e0b;
-      --info: #38bdf8;
-      --border: #334155;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    #loginOverlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.96);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      padding: 20px;
-    }
-
-    .login-card {
-      width: 100%;
-      max-width: 760px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
-    }
-
-    .login-card h1 {
-      margin-top: 0;
-    }
-
-    .login-card a {
-      color: #93c5fd;
-    }
-
-    .btn-row {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-top: 18px;
-    }
-
-    button {
-      border: 0;
-      border-radius: 10px;
-      padding: 12px 16px;
-      font-size: 14px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #052e16;
-    }
-
-    .btn-secondary {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-danger {
-      background: var(--danger);
-      color: white;
-    }
-
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 20px;
-    }
-
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      gap: 16px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .status-bar {
-      margin-top: 16px;
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .status-pill {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 8px 12px;
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .status-pill strong {
-      color: var(--text);
-    }
-
-    .alert {
-      margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 14px;
-      border: 1px solid transparent;
-    }
-
-    .alert.info {
-      background: rgba(56, 189, 248, 0.12);
-      border-color: rgba(56, 189, 248, 0.35);
-      color: #bae6fd;
-    }
-
-    .alert.warning {
-      background: rgba(245, 158, 11, 0.12);
-      border-color: rgba(245, 158, 11, 0.35);
-      color: #fde68a;
-    }
-
-    .alert.error {
-      background: rgba(239, 68, 68, 0.12);
-      border-color: rgba(239, 68, 68, 0.35);
-      color: #fecaca;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-top: 20px;
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-    }
-
-    .metric-title {
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    .metric-value {
-      font-size: 28px;
-      font-weight: 700;
-      margin-top: 8px;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin: 24px 0 16px;
-    }
-
-    .tab-btn {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-top: 14px;
-    }
-
-    .panel h2, .panel h3 {
-      margin-top: 0;
-    }
-
-    .row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    input, select {
-      width: 100%;
-      background: #0b1220;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 14px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 12px;
-    }
-
-    th, td {
-      text-align: left;
-      padding: 10px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
-
-    th {
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 16px;
-    }
-
-    .small {
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .right {
-      text-align: right;
-    }
+    /* Estilos originais mantidos */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #f4f7fb; color: #0b1a2e; padding: 1.5rem 1rem; min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+    .app { max-width: 1200px; width: 100%; background: white; border-radius: 2.8rem; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.10); padding: 2rem 2rem 2.2rem; transition: all 0.2s; position: relative; display: none; }
+    .app-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 2rem; }
+    .app-header h1 { font-weight: 650; font-size: 1.8rem; letter-spacing: -0.02em; display: flex; align-items: center; gap: 0.6rem; color: #0b1a2e; }
+    .app-header h1 i { color: #2563eb; font-size: 2rem; }
+    .saldo-principal { background: #f0f4fe; padding: 0.6rem 1.8rem; border-radius: 60px; font-weight: 600; font-size: 1.2rem; display: flex; align-items: center; gap: 0.6rem; color: #0b1a2e; box-shadow: inset 0 1px 3px rgba(0,0,0,0.02); transition: all 0.3s ease; cursor: default; }
+    .saldo-principal.negativo { background: #fee2e2; color: #dc2626; box-shadow: inset 0 1px 3px rgba(220,38,38,0.1); }
+    .saldo-principal i { color: #22c55e; }
+    .saldo-principal.negativo i { color: #dc2626; }
+    .sync-status { font-size: 0.75rem; color: #64748b; display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 1rem; background: #f1f5f9; border-radius: 40px; }
+    .sync-status.synced { color: #16a34a; background: #dcfce7; }
+    .sync-status.error { color: #dc2626; background: #fee2e2; }
+    .sync-status i { font-size: 0.9rem; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 0.4rem 0.2rem; margin-bottom: 2rem; border-bottom: 1px solid #e9edf2; padding-bottom: 0.5rem; }
+    .tab-btn { background: transparent; border: none; padding: 0.6rem 1.2rem; border-radius: 40px; font-weight: 500; font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem; color: #475569; cursor: pointer; transition: 0.15s; font-family: 'Inter', sans-serif; }
+    .tab-btn i { font-size: 1rem; }
+    .tab-btn:hover { background: #f1f5f9; color: #0b1a2e; }
+    .tab-btn.active { background: #eef2ff; color: #2563eb; font-weight: 600; box-shadow: 0 1px 3px rgba(37,99,235,0.08); }
+    .tab-content { display: none; animation: fade 0.2s; }
+    .tab-content.active { display: block; }
+    @keyframes fade { from { opacity: 0.6; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+    .card-resumo { background: #fafcff; border-radius: 1.8rem; padding: 1.2rem 1.4rem; border: 1px solid #eef2f6; }
+    .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 0.8rem; margin-bottom: 1.8rem; }
+    .label-small { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; font-weight: 600; }
+    .valor-num { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; margin-top: 0.2rem; }
+    .positivo { color: #16a34a; }
+    .negativo { color: #dc2626; }
+    .azul { color: #2563eb; }
+    .roxo { color: #7c3aed; }
+    .laranja { color: #d97706; }
+    .form-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.8rem; background: #f9fbfd; padding: 1.2rem 1.5rem 1.5rem; border-radius: 2rem; border: 1px solid #e9edf2; margin-bottom: 1.5rem; }
+    .form-group { flex: 1 0 130px; min-width: 120px; }
+    .form-group label { display: block; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; color: #475569; margin-bottom: 0.2rem; letter-spacing: 0.03em; }
+    .form-group input, .form-group select { width: 100%; padding: 0.6rem 1rem; border: 1px solid #d1d9e6; border-radius: 60px; font-size: 0.9rem; font-family: 'Inter', sans-serif; background: white; transition: 0.15s; color: #0b1a2e; }
+    .form-group input:focus, .form-group select:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+    .btn { background: #0b1a2e; border: none; color: white; font-weight: 600; padding: 0.6rem 1.8rem; border-radius: 60px; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; transition: 0.15s; font-family: 'Inter', sans-serif; height: 46px; border: 1px solid transparent; flex: 0 0 auto; }
+    .btn-primary { background: #2563eb; }
+    .btn-primary:hover { background: #1d4ed8; transform: scale(0.97); }
+    .btn-outline { background: transparent; color: #1e293b; border: 1px solid #d1d9e6; }
+    .btn-outline:hover { background: #f1f5f9; border-color: #b0c0d4; }
+    .btn-success { background: #16a34a; }
+    .btn-success:hover { background: #15803d; }
+    .btn-danger { background: #ef4444; }
+    .btn-danger:hover { background: #dc2626; }
+    .btn-sm { padding: 0.3rem 1rem; height: 36px; font-size: 0.8rem; }
+    .btn-google { background: #4285f4; color: white; }
+    .btn-google:hover { background: #3367d6; }
+    .list-item { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 1rem; background: white; border-radius: 1.5rem; margin-bottom: 0.5rem; border: 1px solid #eef2f6; transition: 0.1s; flex-wrap: wrap; gap: 0.5rem; }
+    .list-item:hover { background: #fafcff; border-color: #d9e2ef; }
+    .item-info { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
+    .item-info .badge { background: #eef2f6; padding: 0.15rem 0.9rem; border-radius: 40px; font-size: 0.7rem; font-weight: 600; color: #334155; }
+    .item-info .desc { font-weight: 500; }
+    .item-info .data { font-size: 0.75rem; color: #64748b; }
+    .item-valor { font-weight: 600; display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+    .btn-delete { background: transparent; border: none; color: #94a3b8; cursor: pointer; padding: 0.2rem 0.4rem; border-radius: 30px; font-size: 1rem; }
+    .btn-delete:hover { color: #dc2626; background: #fee2e2; }
+    .btn-edit { background: transparent; border: none; color: #94a3b8; cursor: pointer; padding: 0.2rem 0.4rem; border-radius: 30px; font-size: 1rem; }
+    .btn-edit:hover { color: #2563eb; background: #dbeafe; }
+    .empty-state { text-align: center; padding: 2rem 0.5rem; color: #94a3b8; }
+    .empty-state i { font-size: 2rem; opacity: 0.5; margin-bottom: 0.4rem; }
+    .progresso-parcelas { display: flex; align-items: center; gap: 0.8rem; font-size: 0.85rem; color: #475569; }
+    .barra-progresso { width: 100px; height: 6px; background: #e9edf2; border-radius: 10px; overflow: hidden; }
+    .barra-progresso .fill { height: 100%; background: #2563eb; border-radius: 10px; transition: width 0.3s; }
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); display: none; justify-content: center; align-items: center; z-index: 2000; }
+    .modal-overlay.open { display: flex; }
+    .modal-box { background: white; border-radius: 2rem; padding: 2rem; max-width: 500px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); animation: fadeIn 0.2s; max-height: 90vh; overflow-y: auto; }
+    @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    .modal-box h3 { margin-bottom: 1.2rem; font-weight: 600; }
+    .modal-box .form-group { margin-bottom: 0.8rem; }
+    .modal-box .btn { width: 100%; justify-content: center; }
+    .modal-actions { display: flex; gap: 0.8rem; margin-top: 1rem; }
+    .modal-actions .btn { flex: 1; }
+    .calc-toggle { position: fixed; bottom: 2rem; right: 2rem; width: 60px; height: 60px; border-radius: 60px; background: #2563eb; color: white; border: none; font-size: 1.8rem; box-shadow: 0 8px 20px rgba(37,99,235,0.35); cursor: pointer; transition: 0.2s; z-index: 1000; display: flex; align-items: center; justify-content: center; }
+    .calc-toggle:hover { transform: scale(1.05); background: #1d4ed8; }
+    .calc-toggle.closed { background: #0b1a2e; }
+    .calc-container { position: fixed; bottom: 6rem; right: 2rem; width: 280px; background: white; border-radius: 2rem; box-shadow: 0 20px 50px rgba(0,0,0,0.20); padding: 1.2rem 1rem 1.2rem; z-index: 999; display: none; border: 1px solid #e9edf2; backdrop-filter: blur(4px); background: rgba(255,255,255,0.96); }
+    .calc-container.open { display: block; }
+    .calc-display { background: #f1f5f9; border-radius: 1.5rem; padding: 0.8rem 1.2rem; font-size: 1.6rem; font-weight: 600; text-align: right; color: #0b1a2e; margin-bottom: 0.8rem; min-height: 60px; display: flex; align-items: center; justify-content: flex-end; overflow: hidden; font-family: 'Inter', monospace; }
+    .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+    .calc-btn { padding: 0.7rem 0; border: none; border-radius: 1.2rem; font-size: 1rem; font-weight: 600; background: #f1f5f9; color: #0b1a2e; cursor: pointer; transition: 0.1s; font-family: 'Inter', sans-serif; }
+    .calc-btn:hover { background: #e2e8f0; transform: scale(0.96); }
+    .calc-btn.operator { background: #eef2ff; color: #2563eb; }
+    .calc-btn.operator:hover { background: #dbe7fe; }
+    .calc-btn.equals { background: #2563eb; color: white; }
+    .calc-btn.equals:hover { background: #1d4ed8; }
+    .calc-btn.clear { background: #fee2e2; color: #dc2626; }
+    .calc-btn.clear:hover { background: #fecaca; }
+    .calc-btn.zero { grid-column: span 2; }
+    .info-obs { font-size: 0.75rem; color: #64748b; display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+    .status-comprado { background: #dcfce7; color: #16a34a; }
+    .status-vendido { background: #fee2e2; color: #dc2626; }
+    .status-radar { background: #fef3c7; color: #ca8a04; }
+    .status-orcamento { background: #e0e7ff; color: #4f46e5; }
+    .status-executado { background: #dcfce7; color: #16a34a; }
+    .dash-mini { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.8rem; }
+    .dash-card { background: #fafcff; border-radius: 1.8rem; padding: 1rem 1.2rem; border: 1px solid #eef2f6; transition: 0.15s; }
+    .dash-card .dash-title { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: #64748b; font-weight: 600; }
+    .dash-card .dash-value { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; margin-top: 0.2rem; }
+    .dash-card .dash-bar { margin-top: 0.5rem; height: 4px; background: #e9edf2; border-radius: 4px; overflow: hidden; }
+    .dash-card .dash-bar .fill { height: 100%; border-radius: 4px; background: #2563eb; transition: width 0.6s; }
+    .login-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(8px); display: flex; justify-content: center; align-items: center; z-index: 9999; }
+    .login-box { background: white; border-radius: 2.5rem; padding: 2.5rem 3rem; max-width: 480px; width: 90%; text-align: center; box-shadow: 0 30px 60px rgba(0,0,0,0.3); }
+    .login-box h2 { margin-bottom: 0.5rem; font-weight: 700; }
+    .login-box p { color: #64748b; margin-bottom: 1.5rem; font-size: 0.95rem; }
+    .login-box .btn { width: 100%; justify-content: center; font-size: 1rem; padding: 0.8rem; }
+    .spinner { display: inline-block; width: 20px; height: 20px; border: 3px solid rgba(0,0,0,0.1); border-radius: 50%; border-top-color: #2563eb; animation: spin 0.8s ease infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .config-card { background: #f0f7ff; border-radius: 1.5rem; padding: 1.2rem 1.5rem; margin-bottom: 1.5rem; border: 1px solid #dbeafe; }
+    .config-card code { background: #1e293b; color: #e2e8f0; padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.8rem; font-family: monospace; }
+    @media (max-width: 640px) { .app { padding: 1.2rem; } .app-header { flex-direction: column; align-items: start; gap: 0.8rem; } .saldo-principal { align-self: flex-start; } .form-group { flex: 1 0 100%; } .btn { width: 100%; justify-content: center; } .calc-container { right: 0.5rem; width: 260px; bottom: 5.5rem; } .calc-toggle { right: 1rem; bottom: 1.2rem; width: 55px; height: 55px; font-size: 1.5rem; } .modal-box { padding: 1.5rem; } .dash-mini { grid-template-columns: 1fr 1fr; } .login-box { padding: 1.5rem; } }
   </style>
 </head>
 <body>
-  <div id="loginOverlay">
-    <div class="login-card">
-      <h1>Finanças · Controle</h1>
-      <p>Conecte-se com sua conta Google para sincronizar seus dados entre todos os dispositivos.</p>
 
-      <p><strong>⚠️ Configuração necessária:</strong></p>
-      <ol>
-        <li>Crie um projeto no <a href="https://console.cloud.google.com/" target="_blank">Google Cloud Console</a></li>
-        <li>Ative a <strong>Google Sheets API</strong></li>
-        <li>Crie credenciais OAuth 2.0 (Web application)</li>
-        <li>Adicione esta URL em <strong>Authorized JavaScript origins</strong>: <code>https://seu-dominio.com</code></li>
-        <li>Substitua as credenciais no código</li>
-      </ol>
+<!-- TELA DE LOGIN GOOGLE -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-box">
+    <h2><i class="fas fa-google" style="color:#4285f4;"></i> Finanças · Controle</h2>
+    <p>Conecte sua conta Google para salvar seus dados com segurança no Google Sheets.</p>
+    
+    <div id="loginStatus" style="margin-bottom: 1.5rem; font-size: 0.85rem; color: #64748b;">Aguardando inicialização...</div>
+    
+    <button class="btn btn-google" id="googleLoginBtn" disabled>
+      <i class="fab fa-google"></i> Entrar com Google
+    </button>
+    
+    <div style="margin: 1rem 0; color: #94a3b8; font-size: 0.8rem;">— OU —</div>
+    
+    <button class="btn btn-outline" id="localModeBtn">
+      <i class="fas fa-database"></i> Usar apenas local (cache)
+    </button>
+    
+    <div style="margin-top: 2rem; text-align: left;" class="config-card">
+      <p style="font-size: 0.75rem; font-weight: 600; color: #1e293b; margin-bottom: 0.4rem;">CONFIGURAÇÃO DO GOOGLE CLOUD:</p>
+      <p style="font-size: 0.7rem; color: #475569;">URL Autorizada: <code id="configUrl">...</code></p>
+    </div>
+  </div>
+</div>
 
-      <div class="btn-row">
-        <button id="googleLoginBtn" class="btn-primary">Entrar com Google</button>
-        <button id="localOnlyBtn" class="btn-secondary">Usar apenas local (sem nuvem)</button>
+<div class="app" id="app">
+  <div class="app-header">
+    <h1><i class="fas fa-wallet"></i> Finanças · Controle</h1>
+    <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+      <div id="syncStatus" class="sync-status">
+        <i class="fas fa-cloud"></i> <span id="syncText">Verificando...</span>
       </div>
-
-      <p class="small">Seus dados podem ser salvos em uma planilha Google Sheets na sua conta.</p>
-      <div id="loginMessage" class="alert info">Aguardando autenticação...</div>
+      <div class="saldo-principal" id="saldoContainer">
+        <i class="fas fa-money-bill-wave"></i> <span id="saldoGeral">R$ 0,00</span>
+      </div>
+      <button class="btn btn-outline btn-sm" id="logoutBtn" title="Sair e limpar sessão">
+        <i class="fas fa-sign-out-alt"></i> Sair
+      </button>
     </div>
   </div>
 
-  <div id="app" class="container hidden">
-    <div class="topbar">
-      <div>
-        <h1 style="margin:0;">Finanças · Controle</h1>
-        <div id="syncLabel" class="small">Sincronizando...</div>
-      </div>
-      <div class="actions">
-        <button id="syncBtn" class="btn-primary">Sincronizar</button>
-        <button id="logoutBtn" class="btn-secondary">Sair do Google</button>
-        <button id="clearBtn" class="btn-danger">Limpar tudo</button>
-      </div>
+  <div class="dash-mini">
+    <div class="dash-card">
+      <div class="dash-title">Receitas</div>
+      <div class="dash-value positivo" id="dashReceitas">R$ 0,00</div>
+      <div class="dash-bar"><div class="fill" id="barReceitas" style="width: 0%; background: #16a34a;"></div></div>
     </div>
-
-    <div class="status-bar">
-      <div class="status-pill"><strong>Modo:</strong> <span id="modeLabel">Local</span></div>
-      <div class="status-pill"><strong>Sessão:</strong> <span id="sessionLabel">Desconectado</span></div>
-      <div class="status-pill"><strong>Planilha:</strong> <span id="sheetLabel">Não criada</span></div>
-      <div class="status-pill"><strong>Última sync:</strong> <span id="lastSyncLabel">-</span></div>
+    <div class="dash-card">
+      <div class="dash-title">Despesas</div>
+      <div class="dash-value negativo" id="dashDespesas">R$ 0,00</div>
+      <div class="dash-bar"><div class="fill" id="barDespesas" style="width: 0%; background: #dc2626;"></div></div>
     </div>
-
-    <div id="appMessage" class="alert info hidden"></div>
-
-    <div class="grid">
-      <div class="card">
-        <div class="metric-title">📊 Patrimônio</div>
-        <div class="metric-value" id="mPatrimonio">R$ 0,00</div>
-      </div>
-      <div class="card">
-        <div class="metric-title">💰 Saldo Líquido</div>
-        <div class="metric-value" id="mSaldo">R$ 0,00</div>
-      </div>
-      <div class="card">
-        <div class="metric-title">📈 Rentabilidade (Inv.)</div>
-        <div class="metric-value" id="mRentabilidade">0%</div>
-      </div>
-      <div class="card">
-        <div class="metric-title">🔄 Orçamento Exec.</div>
-        <div class="metric-value" id="mOrcamento">0%</div>
-      </div>
+    <div class="dash-card">
+      <div class="dash-title">Investido</div>
+      <div class="dash-value azul" id="dashInvestido">R$ 0,00</div>
+      <div class="dash-bar"><div class="fill" id="barInvestido" style="width: 0%; background: #2563eb;"></div></div>
     </div>
-
-    <div class="tabs">
-      <button class="tab-btn">Geral</button>
-      <button class="tab-btn">Receitas</button>
-      <button class="tab-btn">Dívidas</button>
-      <button class="tab-btn">Compras</button>
-      <button class="tab-btn">Bens</button>
-      <button class="tab-btn">Investimentos</button>
-      <button class="tab-btn">Empréstimos</button>
-      <button class="tab-btn">Orçamentos</button>
-    </div>
-
-    <div class="panel">
-      <h2>Receitas</h2>
-      <div class="row">
-        <div>
-          <label>Descrição</label>
-          <input id="receitaDescricao" type="text" />
-        </div>
-        <div>
-          <label>Categoria</label>
-          <select id="receitaCategoria">
-            <option>Salário</option>
-            <option>Freelance</option>
-            <option>Investimento</option>
-            <option>Presente</option>
-            <option>Outro</option>
-          </select>
-        </div>
-        <div>
-          <label>Valor (R$)</label>
-          <input id="receitaValor" type="number" step="0.01" />
-        </div>
-        <div>
-          <label>Data</label>
-          <input id="receitaData" type="date" />
-        </div>
-      </div>
-      <button class="btn-primary" onclick="addReceita()">Adicionar</button>
-
-      <table>
-        <thead>
-          <tr>
-            <th>Descrição</th>
-            <th>Categoria</th>
-            <th>Valor</th>
-            <th>Data</th>
-            <th>Ação</th>
-          </tr>
-        </thead>
-        <tbody id="receitasTable"></tbody>
-      </table>
+    <div class="dash-card">
+      <div class="dash-title">Dívidas</div>
+      <div class="dash-value roxo" id="dashDividas">R$ 0,00</div>
+      <div class="dash-bar"><div class="fill" id="barDividas" style="width: 0%; background: #7c3aed;"></div></div>
     </div>
   </div>
 
-  <!-- CORREÇÃO: URLs dos scripts do Google -->
-  <script src="https://apis.google.com/js/api.js"></script>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
-  
-  <script>
-    const CLIENT_ID = '324033334631-l3seledv6q461le5s80rd172g6kphbte.apps.googleusercontent.com';
-    const API_KEY = 'AIzaSyC9YN8bsIvvbb4_EnJqR0xqT6Wpv_jLpOI';
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="tab1"><i class="fas fa-list"></i> Geral</button>
+    <button class="tab-btn" data-tab="tab7"><i class="fas fa-arrow-up"></i> Receitas</button>
+    <button class="tab-btn" data-tab="tab2"><i class="fas fa-credit-card"></i> Dívidas</button>
+    <button class="tab-btn" data-tab="tab3"><i class="fas fa-shopping-cart"></i> Compras</button>
+    <button class="tab-btn" data-tab="tab4"><i class="fas fa-cubes"></i> Bens</button>
+    <button class="tab-btn" data-tab="tab5"><i class="fas fa-chart-line"></i> Invest.</button>
+    <button class="tab-btn" data-tab="tab6"><i class="fas fa-hand-holding-usd"></i> Emprést.</button>
+    <button class="tab-btn" data-tab="tab8"><i class="fas fa-clipboard-list"></i> Orçamentos</button>
+  </div>
 
-    const DISCOVERY_DOC = 'https://sheets.googleapis.com/$discovery/rest?version=v4';
-    const SCOPES = 'https://www.googleapis.com/auth/spreadsheets';
+  <!-- TAB 1 - GERAL -->
+  <div id="tab1" class="tab-content active">
+    <div class="form-row">
+      <div class="form-group"><label>Descrição</label><input type="text" id="transDesc" placeholder="Ex: Supermercado" /></div>
+      <div class="form-group"><label>Categoria</label>
+        <select id="transCategoria">
+          <option value="Moradia">Moradia</option><option value="Alimentação">Alimentação</option><option value="Transporte">Transporte</option>
+          <option value="Saúde">Saúde</option><option value="Lazer">Lazer</option><option value="Educação">Educação</option><option value="Outro">Outro</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Valor (R$)</label><input type="number" id="transValor" placeholder="0,00" step="0.01" /></div>
+      <div class="form-group"><label>Data</label><input type="date" id="transData" /></div>
+      <button class="btn btn-danger" id="addDespesaBtn"><i class="fas fa-minus"></i> Despesa</button>
+    </div>
+    <div id="listaTransacoes"></div>
+  </div>
 
-    const STORAGE_KEYS = {
-      appData: 'financas_data',
-      accessToken: 'google_access_token',
-      tokenExpire: 'google_token_expire',
-      spreadsheetId: 'financas_spreadsheet_id',
-      lastSync: 'financas_last_sync',
-      useCloud: 'financas_use_cloud'
-    };
+  <!-- TAB 7 - RECEITAS -->
+  <div id="tab7" class="tab-content">
+    <div class="form-row">
+      <div class="form-group"><label>Descrição</label><input type="text" id="receitaDesc" placeholder="Ex: Salário" /></div>
+      <div class="form-group"><label>Categoria</label>
+        <select id="receitaCategoria">
+          <option value="Salário">Salário</option><option value="Freelance">Freelance</option>
+          <option value="Investimento">Investimento</option><option value="Presente">Presente</option><option value="Outro">Outro</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Valor (R$)</label><input type="number" id="receitaValor" placeholder="0,00" step="0.01" /></div>
+      <div class="form-group"><label>Data</label><input type="date" id="receitaData" /></div>
+      <button class="btn btn-success" id="addReceitaBtn"><i class="fas fa-plus"></i> Adicionar</button>
+    </div>
+    <div id="listaReceitas"></div>
+  </div>
 
-    let tokenClient;
-    let gapiInited = false;
-    let gisInited = false;
-    let isSignedIn = false;
-    let useCloud = false;
-    let spreadsheetId = null;
+  <!-- TAB 2 - DÍVIDAS -->
+  <div id="tab2" class="tab-content">
+    <div class="form-row">
+      <div class="form-group"><label>Credor</label><input type="text" id="dividaCredor" placeholder="Ex: Banco X" /></div>
+      <div class="form-group"><label>Valor (R$)</label><input type="number" id="dividaValor" placeholder="0,00" step="0.01" /></div>
+      <div class="form-group"><label>Vencimento</label><input type="date" id="dividaVenc" /></div>
+      <button class="btn btn-primary" id="addDividaBtn"><i class="fas fa-plus"></i> Adicionar</button>
+    </div>
+    <div id="listaDividas"></div>
+  </div>
 
-    let data = {
-      receitas: [],
-      dividas: [],
-      compras: [],
-      bens: [],
-      investimentos: [],
-      emprestimos: [],
-      orcamentos: [],
-      updatedAt: null
-    };
+  <!-- TAB 3 - COMPRAS -->
+  <div id="tab3" class="tab-content">
+    <div class="form-row">
+      <div class="form-group"><label>Item</label><input type="text" id="compraItem" placeholder="Ex: Notebook" /></div>
+      <div class="form-group"><label>Valor (R$)</label><input type="number" id="compraValor" placeholder="0,00" step="0.01" /></div>
+      <div class="form-group"><label>Pago?</label>
+        <select id="compraPago"><option value="0">Não</option><option value="1">Sim</option></select>
+      </div>
+      <div class="form-group"><label>Data</label><input type="date" id="compraData" /></div>
+      <button class="btn btn-primary" id="addCompraBtn"><i class="fas fa-plus"></i> Adicionar</button>
+    </div>
+    <div id="listaCompras"></div>
+  </div>
 
-    function $(id) {
-      return document.getElementById(id);
+  <!-- TAB 4 - BENS -->
+  <div id="tab4" class="tab-content">
+    <div class="form-row">
+      <div class="form-group"><label>Bem</label><input type="text" id="bemNome" placeholder="Ex: Carro" /></div>
+      <div class="form-group"><label>Valor (R$)</label><input type="number" id="bemValor" placeholder="0,00" step="0.01" /></div>
+      <div class="form-group"><label>Categoria</label>
+        <select id="bemCategoria"><option value="Veículo">Veículo</option><option value="Imóvel">Imóvel</option><option value="Eletrônico">Eletrônico</option><option value="Outro">Outro</option></select>
+      </div>
+      <button class="btn btn-primary" id="addBemBtn"><i class="fas fa-plus"></i> Adicionar</button>
+    </div>
+    <div id="listaBens"></div>
+    <div style="margin-top: 1rem; background: #f0f7ff; padding: 0.8rem 1.2rem; border-radius: 2rem; display: inline-block; font-weight: 500;" id="totalBensDisplay">Total em bens: R$ 0</div>
+  </div>
+
+  <!-- TAB 5 - INVESTIMENTOS -->
+  <div id="tab5" class="tab-content">
+    <div class="form-row">
+      <div class="form-group"><label>Ativo</label><input type="text" id="investAtivo" placeholder="Ex: PETR4" /></div>
+      <div class="form-group"><label>Valor (R$)</label><input type="number" id="investValor" placeholder="0,00" step="0.01" /></div>
+      <div class="form-group"><label>Status</label>
+        <select id="investStatus">
+          <option value="Comprado">✅ Comprado</option>
+          <option value="Vendido">❌ Vendido</option>
+          <option value="Radar">👀 Radar</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Data</label><input type="date" id="investData" /></div>
+      <button class="btn btn-primary" id="addInvestBtn"><i class="fas fa-plus"></i> Adicionar</button>
+    </div>
+    <div id="listaInvestimentos"></div>
+  </div>
+
+  <!-- TAB 6 - EMPRÉSTIMOS -->
+  <div id="tab6" class="tab-content">
+    <div class="form-row">
+      <div class="form-group"><label>Instituição</label><input type="text" id="empCredor" placeholder="Ex: Banco do Brasil" /></div>
+      <div class="form-group"><label>Valor total (R$)</label><input type="number" id="empValorTotal" placeholder="0,00" step="0.01" /></div>
+      <div class="form-group"><label>Total parcelas</label><input type="number" id="empTotalParcelas" placeholder="12" min="1" step="1" /></div>
+      <div class="form-group"><label>Data início</label><input type="date" id="empDataInicio" /></div>
+      <button class="btn btn-primary" id="addEmpBtn"><i class="fas fa-plus"></i> Adicionar</button>
+    </div>
+    <div id="listaEmprestimos"></div>
+  </div>
+
+  <!-- TAB 8 - ORÇAMENTOS -->
+  <div id="tab8" class="tab-content">
+    <div class="form-row">
+      <div class="form-group"><label>Produto</label><input type="text" id="orcProduto" placeholder="Ex: Geladeira" /></div>
+      <div class="form-group"><label>Destino</label><input type="text" id="orcDestino" placeholder="Ex: Cozinha" /></div>
+      <div class="form-group"><label>Prazo</label>
+        <select id="orcPrazo">
+          <option value="Curto">Curto (até 3 meses)</option>
+          <option value="Médio">Médio (3 a 12 meses)</option>
+          <option value="Longo">Longo (acima de 12 meses)</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Executado?</label>
+        <select id="orcExecutado">
+          <option value="0">Não</option>
+          <option value="1">Sim</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Valor (R$)</label><input type="number" id="orcValor" placeholder="0,00" step="0.01" /></div>
+      <button class="btn btn-primary" id="addOrcBtn"><i class="fas fa-plus"></i> Adicionar</button>
+    </div>
+    <div id="listaOrcamentos"></div>
+    <div style="margin-top: 1rem; display: flex; gap: 1.5rem; flex-wrap: wrap; background: #f0f7ff; padding: 0.8rem 1.5rem; border-radius: 2rem;">
+      <span style="font-weight: 500;"><i class="fas fa-clock" style="color:#d97706;"></i> Total Orçado: <span id="totalOrcado" class="laranja">R$ 0</span></span>
+      <span style="font-weight: 500;"><i class="fas fa-check-circle" style="color:#16a34a;"></i> Executado: <span id="totalOrcExecutado" class="positivo">R$ 0</span></span>
+      <span style="font-weight: 500;"><i class="fas fa-hourglass-half" style="color:#2563eb;"></i> Pendente: <span id="totalOrcPendente" class="azul">R$ 0</span></span>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal-box">
+    <h3 id="editModalTitle">Editar</h3>
+    <div id="editModalBody"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="editCancelBtn">Cancelar</button>
+      <button class="btn btn-primary" id="editSaveBtn"><i class="fas fa-save"></i> Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- CALCULADORA -->
+<button class="calc-toggle" id="calcToggle" aria-label="Calculadora"><i class="fas fa-calculator"></i></button>
+<div class="calc-container" id="calcContainer" role="dialog" aria-label="Calculadora">
+  <div class="calc-display" id="calcDisplay">0</div>
+  <div class="calc-grid">
+    <button class="calc-btn clear" data-value="C">C</button>
+    <button class="calc-btn operator" data-value="%">%</button>
+    <button class="calc-btn operator" data-value="/">÷</button>
+    <button class="calc-btn operator" data-value="*">×</button>
+    <button class="calc-btn" data-value="7">7</button>
+    <button class="calc-btn" data-value="8">8</button>
+    <button class="calc-btn" data-value="9">9</button>
+    <button class="calc-btn operator" data-value="-">−</button>
+    <button class="calc-btn" data-value="4">4</button>
+    <button class="calc-btn" data-value="5">5</button>
+    <button class="calc-btn" data-value="6">6</button>
+    <button class="calc-btn operator" data-value="+">+</button>
+    <button class="calc-btn" data-value="1">1</button>
+    <button class="calc-btn" data-value="2">2</button>
+    <button class="calc-btn" data-value="3">3</button>
+    <button class="calc-btn equals" data-value="=">=</button>
+    <button class="calc-btn zero" data-value="0">0</button>
+    <button class="calc-btn" data-value=".">.</button>
+    <button class="calc-btn" data-value="backspace"><i class="fas fa-delete-left"></i></button>
+  </div>
+</div>
+
+<!-- Google APIs -->
+<script src="https://accounts.google.com/gsi/client"></script>
+<script src="https://apis.google.com/js/api.js"></script>
+
+<script>
+(function() {
+  // ====== CONFIGURAÇÃO ======
+  const CLIENT_ID = '324033334631-l3seledv6q461le5s80rd172g6kphbte.apps.googleusercontent.com';
+  const API_KEY = 'AIzaSyC9YN8bsIvvbb4_EnJqR0xqT6Wpv_jLpOI';
+  const DISCOVERY_DOC = 'https://sheets.googleapis.com/$discovery/rest?version=v4';
+  const SCOPES = 'https://www.googleapis.com/auth/spreadsheets';
+
+  // ====== ESTADO ======
+  let tokenClient = null;
+  let gapiInited = false;
+  let gisInited = false;
+  let isSignedIn = false;
+  let spreadsheetId = null;
+  let useCloud = false;
+
+  // Dados locais
+  let transacoes = [];
+  let dividas = [];
+  let compras = [];
+  let bens = [];
+  let investimentos = [];
+  let emprestimos = [];
+  let orcamentos = [];
+  let idCounter = 1000;
+  let isSyncing = false;
+
+  // ====== HELPERS ======
+  function formatCurrency(v) { return 'R$ ' + (v || 0).toFixed(2).replace('.', ','); }
+  function formatDate(d) { if (!d) return ''; const parts = d.split('-'); return `${parts[2]}/${parts[1]}/${parts[0]}`; }
+  function generateId() { return ++idCounter; }
+
+  function atualizarCorSaldo(saldo) {
+    const container = document.getElementById('saldoContainer');
+    if (saldo < 0) container.classList.add('negativo');
+    else container.classList.remove('negativo');
+  }
+
+  // ====== SERIALIZAÇÃO ======
+  function serializeData() {
+    return { transacoes, dividas, compras, bens, investimentos, emprestimos, orcamentos, idCounter };
+  }
+
+  function deserializeData(data) {
+    if (!data) return;
+    transacoes = data.transacoes || [];
+    dividas = data.dividas || [];
+    compras = data.compras || [];
+    bens = data.bens || [];
+    investimentos = data.investimentos || [];
+    emprestimos = data.emprestimos || [];
+    orcamentos = data.orcamentos || [];
+    idCounter = data.idCounter || 1000;
+  }
+
+  // ====== PERSISTÊNCIA ======
+  function saveToLocalStorage() {
+    const data = serializeData();
+    localStorage.setItem('financas_local_data', JSON.stringify(data));
+  }
+
+  function loadFromLocalStorage() {
+    const raw = localStorage.getItem('financas_local_data');
+    if (!raw) return false;
+    try {
+      const data = JSON.parse(raw);
+      deserializeData(data);
+      return true;
+    } catch(e) { return false; }
+  }
+
+  // Função unificada para persistir dados
+  async function persistData() {
+    saveToLocalStorage();
+    if (useCloud && isSignedIn) {
+      await syncToSheets();
     }
+  }
 
-    function showMessage(targetId, text, type = 'info') {
-      const el = $(targetId);
-      el.className = `alert ${type}`;
-      el.textContent = text;
-      el.classList.remove('hidden');
-    }
+  // ====== GOOGLE SHEETS SYNC ======
+  function setSyncStatus(status, message) {
+    const el = document.getElementById('syncStatus');
+    const text = document.getElementById('syncText');
+    el.className = 'sync-status';
+    if (status === 'synced') { el.classList.add('synced'); text.textContent = message || 'Sincronizado ✓'; }
+    else if (status === 'error') { el.classList.add('error'); text.textContent = message || 'Erro na sincronização'; }
+    else if (status === 'loading') { text.innerHTML = '<div class="spinner"></div> ' + (message || 'Salvando...'); }
+    else { text.textContent = message || 'Offline'; }
+  }
 
-    function hideMessage(targetId) {
-      $(targetId).classList.add('hidden');
-    }
-
-    function formatCurrency(value) {
-      return Number(value || 0).toLocaleString('pt-BR', {
-        style: 'currency',
-        currency: 'BRL'
-      });
-    }
-
-    function setLoginVisible(visible) {
-      $('loginOverlay').style.display = visible ? 'flex' : 'none';
-      $('app').classList.toggle('hidden', visible);
-    }
-
-    function updateStatusUI() {
-      $('modeLabel').textContent = useCloud ? 'Nuvem + Local' : 'Apenas local';
-      $('sessionLabel').textContent = isSignedIn ? 'Conectado' : 'Desconectado';
-      $('sheetLabel').textContent = spreadsheetId ? spreadsheetId : 'Não criada';
-      $('lastSyncLabel').textContent = localStorage.getItem(STORAGE_KEYS.lastSync) || '-';
-      $('syncLabel').textContent = useCloud
-        ? 'Sincronização híbrida ativa'
-        : 'Modo local ativo';
-    }
-
-    function saveToLocalStorage() {
-      data.updatedAt = new Date().toISOString();
-      localStorage.setItem(STORAGE_KEYS.appData, JSON.stringify(data));
-      updateStatusUI();
-    }
-
-    function loadFromLocalStorage() {
-      const raw = localStorage.getItem(STORAGE_KEYS.appData);
-      if (!raw) return;
-
-      try {
-        const parsed = JSON.parse(raw);
-        data = {
-          receitas: parsed.receitas || [],
-          dividas: parsed.dividas || [],
-          compras: parsed.compras || [],
-          bens: parsed.bens || [],
-          investimentos: parsed.investimentos || [],
-          emprestimos: parsed.emprestimos || [],
-          orcamentos: parsed.orcamentos || [],
-          updatedAt: parsed.updatedAt || null
-        };
-      } catch (err) {
-        console.error('Erro ao ler localStorage:', err);
-        showMessage('appMessage', 'Erro ao carregar dados locais.', 'error');
-      }
-    }
-
-    function render() {
-      renderReceitas();
-      renderMetrics();
-      updateStatusUI();
-    }
-
-    function renderReceitas() {
-      const tbody = $('receitasTable');
-      tbody.innerHTML = '';
-
-      data.receitas.forEach((item, index) => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td>${escapeHtml(item.descricao || '')}</td>
-          <td>${escapeHtml(item.categoria || '')}</td>
-          <td>${formatCurrency(item.valor || 0)}</td>
-          <td>${escapeHtml(item.data || '')}</td>
-          <td><button class="btn-danger" onclick="removeReceita(${index})">Excluir</button></td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    function renderMetrics() {
-      const totalReceitas = sum(data.receitas, 'valor');
-      const totalDividas = sum(data.dividas, 'valor');
-      const totalCompras = sum(data.compras.filter(c => c.pago), 'valor');
-      const totalBens = sum(data.bens, 'valor');
-      const totalInvestimentos = sum(data.investimentos.filter(i => i.status !== '❌ Vendido'), 'valor');
-      const totalAmortizacoes = 0;
-      const patrimonio = totalBens + totalInvestimentos;
-      const saldo = totalReceitas - totalDividas - totalAmortizacoes - totalCompras;
-      const rentabilidade = 0;
-      const exec = calcOrcamentoExec();
-
-      $('mPatrimonio').textContent = formatCurrency(patrimonio);
-      $('mSaldo').textContent = formatCurrency(saldo);
-      $('mRentabilidade').textContent = `${rentabilidade.toFixed(0)}%`;
-      $('mOrcamento').textContent = `${exec.toFixed(0)}%`;
-    }
-
-    function sum(arr, field) {
-      return (arr || []).reduce((acc, item) => acc + Number(item[field] || 0), 0);
-    }
-
-    function calcOrcamentoExec() {
-      const total = sum(data.orcamentos, 'valor');
-      const executado = sum(data.orcamentos.filter(o => o.executado), 'valor');
-      if (!total) return 0;
-      return (executado / total) * 100;
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replaceAll('&', '&amp;')
-        .replaceAll('<', '&lt;')
-        .replaceAll('>', '&gt;')
-        .replaceAll('"', '&quot;')
-        .replaceAll("'", '&#039;');
-    }
-
-    function addReceita() {
-      const descricao = $('receitaDescricao').value.trim();
-      const categoria = $('receitaCategoria').value;
-      const valor = Number($('receitaValor').value || 0);
-      const dataInput = $('receitaData').value;
-
-      if (!descricao || !valor || !dataInput) {
-        showMessage('appMessage', 'Preencha descrição, valor e data da receita.', 'warning');
-        return;
-      }
-
-      data.receitas.push({
-        descricao,
-        categoria,
-        valor,
-        data: dataInput
-      });
-
-      $('receitaDescricao').value = '';
-      $('receitaValor').value = '';
-      $('receitaData').value = '';
-
-      persistAndSync();
-      hideMessage('appMessage');
-    }
-
-    function removeReceita(index) {
-      data.receitas.splice(index, 1);
-      persistAndSync();
-    }
-
-    function clearAll() {
-      if (!confirm('Tem certeza que deseja apagar todos os dados?')) return;
-      data = {
-        receitas: [],
-        dividas: [],
-        compras: [],
-        bens: [],
-        investimentos: [],
-        emprestimos: [],
-        orcamentos: [],
-        updatedAt: new Date().toISOString()
-      };
-      persistAndSync();
-    }
-
-    async function persistAndSync() {
-      saveToLocalStorage();
-      render();
-
-      if (useCloud && isSignedIn) {
-        try {
-          await syncToSheets();
-          showMessage('appMessage', 'Dados salvos localmente e sincronizados com o Google Sheets.', 'info');
-        } catch (err) {
-          console.error('Falha ao sincronizar com Google Sheets:', err);
-          showMessage(
-            'appMessage',
-            `Os dados foram salvos localmente, mas a sincronização com o Google Sheets falhou. Erro: ${extractGoogleError(err)}`,
-            'warning'
-          );
-        }
-      } else {
-        showMessage('appMessage', 'Dados salvos localmente.', 'info');
-      }
-    }
-
-    function extractGoogleError(err) {
-      if (!err) return 'erro desconhecido';
-      if (err.result && err.result.error && err.result.error.message) return err.result.error.message;
-      if (err.message) return err.message;
-      return JSON.stringify(err);
-    }
-
-    async function gapiLoaded() {
-      await new Promise((resolve) => gapi.load('client', resolve));
-      await gapi.client.init({
-        apiKey: API_KEY,
-        discoveryDocs: [DISCOVERY_DOC]
-      });
-      gapiInited = true;
-      maybeRestoreSession();
-    }
-
-    function gisLoaded() {
-      tokenClient = google.accounts.oauth2.initTokenClient({
-        client_id: CLIENT_ID,
-        scope: SCOPES,
-        callback: async (resp) => {
-          if (resp.error) {
-            console.error('Erro OAuth:', resp);
-            showMessage('loginMessage', `Falha na autenticação Google: ${resp.error}`, 'error');
-            return;
-          }
-
-          const expireAt = Date.now() + ((resp.expires_in || 3600) * 1000);
-
-          localStorage.setItem(STORAGE_KEYS.accessToken, resp.access_token);
-          localStorage.setItem(STORAGE_KEYS.tokenExpire, String(expireAt));
-          localStorage.setItem(STORAGE_KEYS.useCloud, 'true');
-
-          gapi.client.setToken({ access_token: resp.access_token });
-
-          isSignedIn = true;
-          useCloud = true;
-
-          try {
-            await ensureSpreadsheet();
-            setLoginVisible(false);
-            updateStatusUI();
-            await bootAppAfterLogin();
-          } catch (err) {
-            console.error('Erro pós-login:', err);
-            showMessage('loginMessage', `Autenticou, mas falhou ao preparar Google Sheets: ${extractGoogleError(err)}`, 'error');
-          }
-        }
-      });
-
-      gisInited = true;
-      maybeRestoreSession();
-    }
-
-    function maybeRestoreSession() {
-      if (!gapiInited || !gisInited) return;
-      checarSessaoExistente();
-    }
-
-    function checarSessaoExistente() {
-      const savedToken = localStorage.getItem(STORAGE_KEYS.accessToken);
-      const expireAt = Number(localStorage.getItem(STORAGE_KEYS.tokenExpire) || 0);
-      const savedSpreadsheetId = localStorage.getItem(STORAGE_KEYS.spreadsheetId);
-      const savedUseCloud = localStorage.getItem(STORAGE_KEYS.useCloud) === 'true';
-
-      loadFromLocalStorage();
-      render();
-
-      if (savedToken && expireAt && Date.now() < expireAt && savedUseCloud) {
-        gapi.client.setToken({ access_token: savedToken });
-        isSignedIn = true;
-        useCloud = true;
-        spreadsheetId = savedSpreadsheetId || null;
-
-        setLoginVisible(false);
-        updateStatusUI();
-        bootAppAfterLogin();
-        return;
-      }
-
-      isSignedIn = false;
-      useCloud = false;
-      spreadsheetId = savedSpreadsheetId || null;
-      setLoginVisible(true);
-      updateStatusUI();
-      showMessage('loginMessage', 'Faça login para sincronizar com Google Sheets ou use apenas modo local.', 'info');
-    }
-
-    async function bootAppAfterLogin() {
-      loadFromLocalStorage();
-      render();
-
-      if (useCloud && isSignedIn) {
-        try {
-          if (!spreadsheetId) {
-            await ensureSpreadsheet();
-          }
-          await loadFromSheets();
-          render();
-          showMessage('appMessage', 'Dados locais carregados. Sincronização com Google Sheets concluída.', 'info');
-        } catch (err) {
-          console.error('Erro ao carregar da nuvem:', err);
-          render();
-          showMessage(
-            'appMessage',
-            `Interface carregada com dados locais. Falha ao buscar dados na nuvem: ${extractGoogleError(err)}`,
-            'warning'
-          );
-        }
-      } else {
-        render();
-      }
-    }
-
-    async function handleGoogleLogin() {
-      if (!gisInited) {
-        showMessage('loginMessage', 'Google Identity Services ainda não inicializado.', 'warning');
-        return;
-      }
-
-      tokenClient.requestAccessToken({ prompt: 'consent' });
-    }
-
-    function handleLocalOnly() {
-      isSignedIn = false;
-      useCloud = false;
-      localStorage.setItem(STORAGE_KEYS.useCloud, 'false');
-      loadFromLocalStorage();
-      render();
-      setLoginVisible(false);
-      updateStatusUI();
-      showMessage('appMessage', 'Modo apenas local ativado.', 'info');
-    }
-
-    function logoutGoogle() {
-      const token = gapi.client.getToken();
-      if (token && token.access_token && window.google && google.accounts && google.accounts.oauth2) {
-        google.accounts.oauth2.revoke(token.access_token, () => {});
-      }
-
-      gapi.client.setToken('');
-      isSignedIn = false;
-      useCloud = false;
-
-      localStorage.removeItem(STORAGE_KEYS.accessToken);
-      localStorage.removeItem(STORAGE_KEYS.tokenExpire);
-      localStorage.setItem(STORAGE_KEYS.useCloud, 'false');
-
-      updateStatusUI();
-      setLoginVisible(true);
-      showMessage('loginMessage', 'Sessão Google encerrada.', 'info');
-    }
-
-    async function ensureSpreadsheet() {
-      spreadsheetId = localStorage.getItem(STORAGE_KEYS.spreadsheetId);
-
-      if (spreadsheetId) {
-        return spreadsheetId;
-      }
-
-      const response = await gapi.client.sheets.spreadsheets.create({
-        properties: {
-          title: 'Financas Controle'
-        },
-        sheets: [
-          { properties: { title: 'Dados' } }
-        ]
-      });
-
-      spreadsheetId = response.result.spreadsheetId;
-      localStorage.setItem(STORAGE_KEYS.spreadsheetId, spreadsheetId);
-
+  async function syncToSheets() {
+    if (!useCloud || !isSignedIn || !spreadsheetId || isSyncing) return;
+    isSyncing = true;
+    setSyncStatus('loading', 'Salvando no Google...');
+    try {
+      const data = serializeData();
+      const jsonStr = JSON.stringify(data);
+      
       await gapi.client.sheets.spreadsheets.values.update({
         spreadsheetId,
-        range: 'Dados!A1',
+        range: 'A1',
         valueInputOption: 'RAW',
-        resource: {
-          values: [
-            ['json'],
-            [JSON.stringify(data)]
-          ]
-        }
+        resource: { values: [[jsonStr]] }
       });
-
-      updateStatusUI();
-      return spreadsheetId;
+      
+      setSyncStatus('synced', 'Salvo em ' + new Date().toLocaleTimeString());
+    } catch(e) {
+      console.error('Erro ao sincronizar:', e);
+      if (e.status === 401) {
+        isSignedIn = false;
+        setSyncStatus('error', 'Sessão expirada. Reconecte.');
+        // Tenta reconectar silenciosamente uma vez
+        handleAuthClick(true);
+      } else {
+        setSyncStatus('error', 'Erro ao salvar');
+      }
     }
+    isSyncing = false;
+  }
 
-    async function syncToSheets() {
-      saveToLocalStorage();
-
-      if (!isSignedIn || !useCloud) {
-        throw new Error('Usuário não autenticado para sincronização em nuvem.');
-      }
-
-      if (!spreadsheetId) {
-        await ensureSpreadsheet();
-      }
-
-      const token = gapi.client.getToken();
-      if (!token || !token.access_token) {
-        throw new Error('Token OAuth ausente ou inválido.');
-      }
-
-      await gapi.client.sheets.spreadsheets.values.update({
-        spreadsheetId,
-        range: 'Dados!A1',
-        valueInputOption: 'RAW',
-        resource: {
-          values: [
-            ['json'],
-            [JSON.stringify(data)]
-          ]
-        }
-      });
-
-      const stamp = new Date().toLocaleString('pt-BR');
-      localStorage.setItem(STORAGE_KEYS.lastSync, stamp);
-      updateStatusUI();
-      console.log('Sincronização Google Sheets concluída com sucesso.');
-    }
-
-    async function loadFromSheets() {
-      if (!spreadsheetId) {
-        throw new Error('Nenhuma planilha configurada.');
-      }
-
+  async function loadFromSheets() {
+    if (!useCloud || !isSignedIn || !spreadsheetId) return false;
+    setSyncStatus('loading', 'Carregando dados...');
+    try {
       const response = await gapi.client.sheets.spreadsheets.values.get({
         spreadsheetId,
-        range: 'Dados!A2'
+        range: 'A1'
       });
-
-      const rows = response.result.values || [];
-      if (!rows.length || !rows[0] || !rows[0][0]) {
-        console.log('Planilha vazia. Mantendo dados locais.');
-        return;
-      }
-
-      const cloudData = JSON.parse(rows[0][0]);
-
-      if (!cloudData || typeof cloudData !== 'object') {
-        throw new Error('Formato de dados inválido na planilha.');
-      }
-
-      const localTime = data.updatedAt ? new Date(data.updatedAt).getTime() : 0;
-      const cloudTime = cloudData.updatedAt ? new Date(cloudData.updatedAt).getTime() : 0;
-
-      if (cloudTime >= localTime) {
-        data = {
-          receitas: cloudData.receitas || [],
-          dividas: cloudData.dividas || [],
-          compras: cloudData.compras || [],
-          bens: cloudData.bens || [],
-          investimentos: cloudData.investimentos || [],
-          emprestimos: cloudData.emprestimos || [],
-          orcamentos: cloudData.orcamentos || [],
-          updatedAt: cloudData.updatedAt || new Date().toISOString()
-        };
-        saveToLocalStorage();
-        console.log('Dados da nuvem aplicados localmente.');
+      
+      const rows = response.result.values;
+      if (rows && rows.length > 0 && rows[0].length > 0) {
+        const jsonStr = rows[0][0];
+        try {
+          const data = JSON.parse(jsonStr);
+          deserializeData(data);
+          renderAll();
+          setSyncStatus('synced', 'Carregado do Google');
+          return true;
+        } catch(e) {
+          console.error('Erro ao parsear JSON:', e);
+          return false;
+        }
       } else {
-        console.log('Dados locais são mais recentes. Enviando para a nuvem.');
         await syncToSheets();
+        return true;
+      }
+    } catch(e) {
+      console.error('Erro ao carregar:', e);
+      setSyncStatus('error', 'Erro ao carregar');
+      return false;
+    }
+  }
+
+  // ====== RENDERERS (Originais) ======
+  function renderGeral() {
+    let rec = 0, desp = 0, inv = 0, totalBensVal = 0, totalEmp = 0, totalAmort = 0, totalDividas = 0, totalComprasPagas = 0;
+    transacoes.forEach(t => { if (t.tipo === 'receita') rec += t.valor; else if (t.tipo === 'despesa') desp += t.valor; else if (t.tipo === 'investimento') inv += t.valor; });
+    bens.forEach(b => totalBensVal += b.valor);
+    dividas.forEach(d => totalDividas += d.valor);
+    emprestimos.forEach(e => { const saldo = e.valorTotal - (e.totalAmortizado || 0); totalEmp += saldo; totalAmort += (e.totalAmortizado || 0); });
+    compras.forEach(c => { if (c.pago) totalComprasPagas += c.valor; });
+
+    const saldo = rec - desp - inv - totalDividas - totalEmp;
+    document.getElementById('saldoGeral').textContent = formatCurrency(saldo);
+    atualizarCorSaldo(saldo);
+
+    document.getElementById('dashReceitas').textContent = formatCurrency(rec);
+    document.getElementById('dashDespesas').textContent = formatCurrency(desp);
+    document.getElementById('dashInvestido').textContent = formatCurrency(inv + totalBensVal);
+    document.getElementById('dashDividas').textContent = formatCurrency(totalDividas + totalEmp);
+
+    const max = Math.max(rec, desp, inv + totalBensVal, totalDividas + totalEmp, 1);
+    document.getElementById('barReceitas').style.width = (rec/max*100) + '%';
+    document.getElementById('barDespesas').style.width = (desp/max*100) + '%';
+    document.getElementById('barInvestido').style.width = ((inv + totalBensVal)/max*100) + '%';
+    document.getElementById('barDividas').style.width = ((totalDividas + totalEmp)/max*100) + '%';
+  }
+
+  function renderReceitas() {
+    const container = document.getElementById('listaReceitas');
+    const list = transacoes.filter(t => t.tipo === 'receita');
+    if (list.length === 0) { container.innerHTML = '<div class="empty-state"><i class="fas fa-coins"></i><p>Nenhuma receita</p></div>'; return; }
+    let html = '';
+    [...list].sort((a,b)=>b.id-a.id).forEach(t => {
+      html += `<div class="list-item">
+        <div class="item-info"><span class="badge">${t.categoria}</span><span class="desc">${t.desc}</span><span class="data">${formatDate(t.dataRaw)}</span></div>
+        <div class="item-valor"><span class="positivo">+ ${formatCurrency(t.valor)}</span>
+          <button class="btn-edit" data-id="${t.id}" data-list="transacoes" title="Editar"><i class="fas fa-pen"></i></button>
+          <button class="btn-delete" data-id="${t.id}" data-list="transacoes" title="Excluir"><i class="fas fa-trash-alt"></i></button>
+        </div>
+      </div>`;
+    });
+    container.innerHTML = html;
+  }
+
+  function renderDividas() {
+    const container = document.getElementById('listaDividas');
+    if (dividas.length === 0) { container.innerHTML = '<div class="empty-state"><i class="fas fa-credit-card"></i><p>Nenhuma dívida</p></div>'; return; }
+    let html = '';
+    [...dividas].sort((a,b)=>b.id-a.id).forEach(d => {
+      html += `<div class="list-item">
+        <div class="item-info"><span class="desc">${d.credor}</span><span class="data">Vence em: ${formatDate(d.vencimento)}</span></div>
+        <div class="item-valor"><span class="roxo">${formatCurrency(d.valor)}</span>
+          <button class="btn-edit" data-id="${d.id}" data-list="dividas" title="Editar"><i class="fas fa-pen"></i></button>
+          <button class="btn-delete" data-id="${d.id}" data-list="dividas" title="Excluir"><i class="fas fa-trash-alt"></i></button>
+        </div>
+      </div>`;
+    });
+    container.innerHTML = html;
+  }
+
+  function renderCompras() {
+    const container = document.getElementById('listaCompras');
+    if (compras.length === 0) { container.innerHTML = '<div class="empty-state"><i class="fas fa-shopping-bag"></i><p>Nenhuma compra</p></div>'; return; }
+    let html = '';
+    [...compras].sort((a,b)=>b.id-a.id).forEach(c => {
+      const statusClass = c.pago ? 'status-executado' : 'status-orcamento';
+      const statusText = c.pago ? 'Pago' : 'Pendente';
+      html += `<div class="list-item">
+        <div class="item-info"><span class="desc">${c.item}</span><span class="badge ${statusClass}">${statusText}</span><span class="data">${formatDate(c.dataRaw)}</span></div>
+        <div class="item-valor"><span class="azul">${formatCurrency(c.valor)}</span>
+          <button class="btn-edit" data-id="${c.id}" data-list="compras" title="Editar"><i class="fas fa-pen"></i></button>
+          <button class="btn-delete" data-id="${c.id}" data-list="compras" title="Excluir"><i class="fas fa-trash-alt"></i></button>
+        </div>
+      </div>`;
+    });
+    container.innerHTML = html;
+  }
+
+  function renderBens() {
+    const container = document.getElementById('listaBens');
+    let total = 0;
+    if (bens.length === 0) { container.innerHTML = '<div class="empty-state"><i class="fas fa-cubes"></i><p>Nenhum bem</p></div>'; }
+    else {
+      let html = '';
+      bens.forEach(b => { total += b.valor; html += `<div class="list-item">
+        <div class="item-info"><span class="badge">${b.categoria}</span><span class="desc">${b.nome}</span></div>
+        <div class="item-valor"><span class="azul">${formatCurrency(b.valor)}</span>
+          <button class="btn-edit" data-id="${b.id}" data-list="bens" title="Editar"><i class="fas fa-pen"></i></button>
+          <button class="btn-delete" data-id="${b.id}" data-list="bens" title="Excluir"><i class="fas fa-trash-alt"></i></button>
+        </div>
+      </div>`; });
+      container.innerHTML = html;
+    }
+    document.getElementById('totalBensDisplay').textContent = `Total em bens: ${formatCurrency(total)}`;
+  }
+
+  function renderInvestimentos() {
+    const container = document.getElementById('listaInvestimentos');
+    if (investimentos.length === 0) { container.innerHTML = '<div class="empty-state"><i class="fas fa-chart-line"></i><p>Nenhum investimento</p></div>'; return; }
+    let html = '';
+    [...investimentos].sort((a,b)=>b.id-a.id).forEach(i => {
+      const statusClass = i.status === 'Comprado' ? 'status-comprado' : (i.status === 'Vendido' ? 'status-vendido' : 'status-radar');
+      const statusIcon = i.status === 'Comprado' ? '✅' : (i.status === 'Vendido' ? '❌' : '👀');
+      html += `<div class="list-item">
+        <div class="item-info"><span class="badge">${i.ativo}</span><span class="badge ${statusClass}">${statusIcon} ${i.status}</span><span class="data">${formatDate(i.dataRaw)}</span></div>
+        <div class="item-valor"><span class="azul">${formatCurrency(i.valor)}</span>
+          <button class="btn-edit" data-id="${i.id}" data-list="investimentos" title="Editar"><i class="fas fa-pen"></i></button>
+          <button class="btn-delete" data-id="${i.id}" data-list="investimentos" title="Excluir"><i class="fas fa-trash-alt"></i></button>
+        </div>
+      </div>`;
+    });
+    container.innerHTML = html;
+  }
+
+  function renderEmprestimos() {
+    const container = document.getElementById('listaEmprestimos');
+    if (emprestimos.length === 0) { container.innerHTML = '<div class="empty-state"><i class="fas fa-hand-holding-heart"></i><p>Nenhum empréstimo</p></div>'; return; }
+    let html = '';
+    [...emprestimos].sort((a,b)=>b.id-a.id).forEach(emp => {
+      const pagas = emp.parcelasPagas || 0;
+      const total = emp.totalParcelas || 1;
+      const pct = Math.min(100, (pagas / total) * 100);
+      const saldo = emp.valorTotal - (emp.totalAmortizado || 0);
+      const amortizado = emp.totalAmortizado || 0;
+      html += `<div class="list-item" style="flex-direction:column; align-items:stretch; gap:0.6rem;">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; width:100%;">
+            <div class="item-info"><span class="badge">${emp.credor}</span><span class="desc">${formatCurrency(emp.valorTotal)}</span><span class="data">Início: ${formatDate(emp.dataInicio)}</span></div>
+            <div class="item-valor"><span class="negativo">- ${formatCurrency(saldo)}</span>
+              <button class="btn btn-success btn-sm btn-amortizar" data-id="${emp.id}"><i class="fas fa-hand-holding-usd"></i> Amortizar</button>
+              <button class="btn-edit" data-id="${emp.id}" data-list="emprestimos" title="Editar"><i class="fas fa-pen"></i></button>
+              <button class="btn-delete" data-id="${emp.id}" data-list="emprestimos" title="Excluir"><i class="fas fa-trash-alt"></i></button>
+            </div>
+          </div>
+          <div class="progresso-parcelas"><span>${pagas} / ${total} parcelas</span><div class="barra-progresso"><div class="fill" style="width:${pct}%;"></div></div><span>${pct.toFixed(0)}%</span></div>
+        </div>`;
+    });
+    container.innerHTML = html;
+  }
+
+  function renderOrcamentos() {
+    const container = document.getElementById('listaOrcamentos');
+    let totalOrcado = 0, totalExecutado = 0, totalPendente = 0;
+    if (orcamentos.length === 0) {
+      container.innerHTML = '<div class="empty-state"><i class="fas fa-clipboard-list"></i><p>Nenhum orçamento</p></div>';
+      document.getElementById('totalOrcado').textContent = 'R$ 0,00';
+      document.getElementById('totalOrcExecutado').textContent = 'R$ 0,00';
+      document.getElementById('totalOrcPendente').textContent = 'R$ 0,00';
+      return;
+    }
+    let html = '';
+    [...orcamentos].sort((a,b)=>b.id-a.id).forEach(o => {
+      totalOrcado += o.valor;
+      if (o.executado) totalExecutado += o.valor; else totalPendente += o.valor;
+      const statusClass = o.executado ? 'status-executado' : 'status-orcamento';
+      const statusText = o.executado ? '✅ Executado' : '⏳ Pendente';
+      html += `<div class="list-item">
+        <div class="item-info"><span class="badge">${o.produto}</span><span class="badge ${statusClass}">${statusText}</span></div>
+        <div class="item-valor"><span class="laranja">${formatCurrency(o.valor)}</span>
+          <button class="btn-edit" data-id="${o.id}" data-list="orcamentos" title="Editar"><i class="fas fa-pen"></i></button>
+          <button class="btn-delete" data-id="${o.id}" data-list="orcamentos" title="Excluir"><i class="fas fa-trash-alt"></i></button>
+        </div>
+      </div>`;
+    });
+    container.innerHTML = html;
+    document.getElementById('totalOrcado').textContent = formatCurrency(totalOrcado);
+    document.getElementById('totalOrcExecutado').textContent = formatCurrency(totalExecutado);
+    document.getElementById('totalOrcPendente').textContent = formatCurrency(totalPendente);
+  }
+
+  function renderTransacoesGeral() {
+    const container = document.getElementById('listaTransacoes');
+    const list = transacoes.filter(t => t.tipo === 'despesa' || t.tipo === 'investimento');
+    if (list.length === 0) { container.innerHTML = '<div class="empty-state"><i class="fas fa-receipt"></i><p>Nenhuma transação</p></div>'; return; }
+    let html = '';
+    [...list].sort((a,b)=>b.id-a.id).forEach(t => {
+      const cor = t.tipo === 'investimento' ? 'azul' : 'negativo';
+      const sinal = t.tipo === 'investimento' ? '' : '- ';
+      html += `<div class="list-item">
+        <div class="item-info"><span class="badge">${t.categoria}</span><span class="desc">${t.desc}</span><span class="data">${formatDate(t.dataRaw)}</span></div>
+        <div class="item-valor"><span class="${cor}">${sinal}${formatCurrency(t.valor)}</span>
+          <button class="btn-edit" data-id="${t.id}" data-list="transacoes" title="Editar"><i class="fas fa-pen"></i></button>
+          <button class="btn-delete" data-id="${t.id}" data-list="transacoes" title="Excluir"><i class="fas fa-trash-alt"></i></button>
+        </div>
+      </div>`;
+    });
+    container.innerHTML = html;
+  }
+
+  function renderAll() {
+    renderGeral(); renderReceitas(); renderDividas(); renderCompras(); renderBens(); renderInvestimentos(); renderEmprestimos(); renderOrcamentos(); renderTransacoesGeral();
+  }
+
+  // ====== AÇÕES ======
+  document.getElementById('addDespesaBtn').addEventListener('click', () => {
+    const desc = document.getElementById('transDesc').value;
+    const cat = document.getElementById('transCategoria').value;
+    const val = parseFloat(document.getElementById('transValor').value);
+    const data = document.getElementById('transData').value;
+    if (!desc || isNaN(val)) return;
+    transacoes.push({ id: generateId(), desc, categoria: cat, valor: val, tipo: 'despesa', dataRaw: data || new Date().toISOString().split('T')[0] });
+    renderAll(); persistData();
+  });
+
+  document.getElementById('addReceitaBtn').addEventListener('click', () => {
+    const desc = document.getElementById('receitaDesc').value;
+    const cat = document.getElementById('receitaCategoria').value;
+    const val = parseFloat(document.getElementById('receitaValor').value);
+    const data = document.getElementById('receitaData').value;
+    if (!desc || isNaN(val)) return;
+    transacoes.push({ id: generateId(), desc, categoria: cat, valor: val, tipo: 'receita', dataRaw: data || new Date().toISOString().split('T')[0] });
+    renderAll(); persistData();
+  });
+
+  document.getElementById('addDividaBtn').addEventListener('click', () => {
+    const credor = document.getElementById('dividaCredor').value;
+    const val = parseFloat(document.getElementById('dividaValor').value);
+    const venc = document.getElementById('dividaVenc').value;
+    if (!credor || isNaN(val)) return;
+    dividas.push({ id: generateId(), credor, valor: val, vencimento: venc });
+    renderAll(); persistData();
+  });
+
+  document.getElementById('addCompraBtn').addEventListener('click', () => {
+    const item = document.getElementById('compraItem').value;
+    const val = parseFloat(document.getElementById('compraValor').value);
+    const pago = document.getElementById('compraPago').value === '1';
+    const data = document.getElementById('compraData').value;
+    if (!item || isNaN(val)) return;
+    compras.push({ id: generateId(), item, valor: val, pago, dataRaw: data || new Date().toISOString().split('T')[0] });
+    renderAll(); persistData();
+  });
+
+  document.getElementById('addBemBtn').addEventListener('click', () => {
+    const nome = document.getElementById('bemNome').value;
+    const val = parseFloat(document.getElementById('bemValor').value);
+    const cat = document.getElementById('bemCategoria').value;
+    if (!nome || isNaN(val)) return;
+    bens.push({ id: generateId(), nome, valor: val, categoria: cat });
+    renderAll(); persistData();
+  });
+
+  document.getElementById('addInvestBtn').addEventListener('click', () => {
+    const ativo = document.getElementById('investAtivo').value;
+    const val = parseFloat(document.getElementById('investValor').value);
+    const status = document.getElementById('investStatus').value;
+    const data = document.getElementById('investData').value;
+    if (!ativo || isNaN(val)) return;
+    investimentos.push({ id: generateId(), ativo, valor: val, status, dataRaw: data || new Date().toISOString().split('T')[0] });
+    renderAll(); persistData();
+  });
+
+  document.getElementById('addEmpBtn').addEventListener('click', () => {
+    const credor = document.getElementById('empCredor').value;
+    const val = parseFloat(document.getElementById('empValorTotal').value);
+    const parc = parseInt(document.getElementById('empTotalParcelas').value);
+    const data = document.getElementById('empDataInicio').value;
+    if (!credor || isNaN(val)) return;
+    emprestimos.push({ id: generateId(), credor, valorTotal: val, totalParcelas: parc || 1, parcelasPagas: 0, totalAmortizado: 0, dataInicio: data });
+    renderAll(); persistData();
+  });
+
+  document.getElementById('addOrcBtn').addEventListener('click', () => {
+    const prod = document.getElementById('orcProduto').value;
+    const dest = document.getElementById('orcDestino').value;
+    const prazo = document.getElementById('orcPrazo').value;
+    const exec = document.getElementById('orcExecutado').value === '1';
+    const val = parseFloat(document.getElementById('orcValor').value);
+    if (!prod || isNaN(val)) return;
+    orcamentos.push({ id: generateId(), produto: prod, destino: dest, prazo, executado: exec, valor: val });
+    renderAll(); persistData();
+  });
+
+  // ====== MODAL E EDIÇÃO ======
+  let editState = { list: null, id: null };
+  function openEditModal(list, id) {
+    const modal = document.getElementById('editModal');
+    const body = document.getElementById('editModalBody');
+    const title = document.getElementById('editModalTitle');
+    let item = null, fields = [];
+    
+    const lists = { transacoes, dividas, compras, bens, investimentos, emprestimos, orcamentos };
+    item = lists[list].find(i => i.id === id);
+    if (!item) return;
+
+    title.textContent = 'Editar Item';
+    editState = { list, id };
+
+    let html = '';
+    for (let key in item) {
+      if (key === 'id' || key === 'tipo') continue;
+      let label = key.charAt(0).toUpperCase() + key.slice(1);
+      let type = typeof item[key] === 'number' ? 'number' : 'text';
+      if (key.toLowerCase().includes('data') || key.toLowerCase().includes('vencimento')) type = 'date';
+      if (key === 'pago' || key === 'executado') {
+        html += `<div class="form-group"><label>${label}</label><select id="edit_${key}"><option value="1" ${item[key] ? 'selected' : ''}>Sim</option><option value="0" ${!item[key] ? 'selected' : ''}>Não</option></select></div>`;
+      } else {
+        html += `<div class="form-group"><label>${label}</label><input type="${type}" id="edit_${key}" value="${item[key]}" ${type==='number'?'step="0.01"':''}></div>`;
       }
     }
+    body.innerHTML = html;
+    modal.classList.add('open');
+  }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      $('googleLoginBtn').addEventListener('click', handleGoogleLogin);
-      $('localOnlyBtn').addEventListener('click', handleLocalOnly);
-      $('logoutBtn').addEventListener('click', logoutGoogle);
-      $('syncBtn').addEventListener('click', async () => {
-        try {
-          await persistAndSync();
-        } catch (err) {
-          console.error(err);
+  document.getElementById('editSaveBtn').addEventListener('click', () => {
+    const { list, id } = editState;
+    const lists = { transacoes, dividas, compras, bens, investimentos, emprestimos, orcamentos };
+    const index = lists[list].findIndex(i => i.id === id);
+    if (index === -1) return;
+
+    const item = lists[list][index];
+    for (let key in item) {
+      const el = document.getElementById('edit_' + key);
+      if (el) {
+        if (el.tagName === 'SELECT') item[key] = el.value === '1';
+        else item[key] = el.type === 'number' ? parseFloat(el.value) : el.value;
+      }
+    }
+    document.getElementById('editModal').classList.remove('open');
+    renderAll(); persistData();
+  });
+
+  document.getElementById('editCancelBtn').addEventListener('click', () => document.getElementById('editModal').classList.remove('open'));
+
+  document.addEventListener('click', (e) => {
+    const delBtn = e.target.closest('.btn-delete');
+    if (delBtn && confirm('Excluir este item?')) {
+      const id = parseInt(delBtn.dataset.id);
+      const list = delBtn.dataset.list;
+      const lists = { transacoes, dividas, compras, bens, investimentos, emprestimos, orcamentos };
+      lists[list] = lists[list].filter(i => i.id !== id);
+      if (list === 'transacoes') transacoes = lists[list];
+      else if (list === 'dividas') dividas = lists[list];
+      else if (list === 'compras') compras = lists[list];
+      else if (list === 'bens') bens = lists[list];
+      else if (list === 'investimentos') investimentos = lists[list];
+      else if (list === 'emprestimos') emprestimos = lists[list];
+      else if (list === 'orcamentos') orcamentos = lists[list];
+      renderAll(); persistData();
+    }
+    const editBtn = e.target.closest('.btn-edit');
+    if (editBtn) openEditModal(editBtn.dataset.list, parseInt(editBtn.dataset.id));
+    
+    const amortBtn = e.target.closest('.btn-amortizar');
+    if (amortBtn) {
+      const id = parseInt(amortBtn.dataset.id);
+      const emp = emprestimos.find(e => e.id === id);
+      const val = parseFloat(prompt('Valor para amortizar:', '0'));
+      if (!isNaN(val) && val > 0) {
+        emp.totalAmortizado = (emp.totalAmortizado || 0) + val;
+        emp.parcelasPagas = (emp.parcelasPagas || 0) + 1;
+        renderAll(); persistData();
+      }
+    }
+  });
+
+  // ====== GOOGLE AUTH ======
+  function initGapi() {
+    gapi.client.init({ apiKey: API_KEY, discoveryDocs: [DISCOVERY_DOC] }).then(() => {
+      gapiInited = true;
+      checkInitialization();
+    }).catch(console.error);
+  }
+
+  function initGis() {
+    tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: CLIENT_ID,
+      scope: SCOPES,
+      callback: async (resp) => {
+        if (resp.error) return;
+        isSignedIn = true;
+        useCloud = true;
+        localStorage.setItem('financas_logged_in', 'true');
+        document.getElementById('loginOverlay').style.display = 'none';
+        document.getElementById('app').style.display = 'block';
+        
+        spreadsheetId = localStorage.getItem('financas_spreadsheet_id');
+        if (spreadsheetId) {
+          await loadFromSheets();
+        } else {
+          const createResp = await gapi.client.sheets.spreadsheets.create({ properties: { title: 'Finanças Controle - Dados' } });
+          spreadsheetId = createResp.result.spreadsheetId;
+          localStorage.setItem('financas_spreadsheet_id', spreadsheetId);
+          await syncToSheets();
         }
-      });
-      $('clearBtn').addEventListener('click', clearAll);
-
-      loadFromLocalStorage();
-      render();
-
-      if (window.gapi) {
-        gapiLoaded();
-      }
-
-      if (window.google && window.google.accounts) {
-        gisLoaded();
-      } else {
-        const waitGoogle = setInterval(() => {
-          if (window.google && window.google.accounts) {
-            clearInterval(waitGoogle);
-            gisLoaded();
-          }
-        }, 200);
-      }
+        renderAll();
+      },
     });
-  </script>
+    gisInited = true;
+    checkInitialization();
+  }
+
+  function checkInitialization() {
+    if (gapiInited && gisInited) {
+      document.getElementById('googleLoginBtn').disabled = false;
+      document.getElementById('loginStatus').textContent = 'Pronto para conectar.';
+      
+      // AUTO-LOGIN: Se já estava logado, tenta reconectar
+      if (localStorage.getItem('financas_logged_in') === 'true') {
+        handleAuthClick(true);
+      }
+    }
+  }
+
+  function handleAuthClick(silent = false) {
+    if (tokenClient) {
+      try {
+        tokenClient.requestAccessToken({ prompt: silent ? '' : 'consent' });
+      } catch(e) {
+        if (!silent) alert('Erro ao conectar ao Google');
+      }
+    }
+  }
+
+  document.getElementById('googleLoginBtn').addEventListener('click', () => handleAuthClick(false));
+  document.getElementById('localModeBtn').addEventListener('click', () => {
+    useCloud = false;
+    document.getElementById('loginOverlay').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    loadFromLocalStorage();
+    renderAll();
+    setSyncStatus('offline', 'Modo Local');
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    if (confirm('Sair e limpar sessão? Os dados locais serão mantidos.')) {
+      localStorage.removeItem('financas_logged_in');
+      location.reload();
+    }
+  });
+
+  // TABS
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      document.getElementById(this.dataset.tab).classList.add('active');
+    });
+  });
+
+  // ====== CALCULADORA ======
+  const calcToggle = document.getElementById('calcToggle');
+  const calcContainer = document.getElementById('calcContainer');
+  const calcDisplay = document.getElementById('calcDisplay');
+  let calcExpression = '0', calcOpen = false;
+  calcToggle.addEventListener('click', function() {
+    calcOpen = !calcOpen; calcContainer.classList.toggle('open', calcOpen);
+    this.classList.toggle('closed', calcOpen);
+    this.innerHTML = calcOpen ? '<i class="fas fa-times"></i>' : '<i class="fas fa-calculator"></i>';
+  });
+  document.querySelectorAll('.calc-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const value = this.dataset.value;
+      if (value === 'C') calcExpression = '0';
+      else if (value === 'backspace') calcExpression = calcExpression.length > 1 ? calcExpression.slice(0, -1) : '0';
+      else if (value === '=') { try { calcExpression = String(eval(calcExpression.replace('×', '*').replace('÷', '/'))); } catch (e) { calcExpression = 'Erro'; } }
+      else { if (calcExpression === '0') calcExpression = ''; calcExpression += value; }
+      calcDisplay.textContent = calcExpression || '0';
+    });
+  });
+
+  // INICIALIZAÇÃO
+  document.getElementById('configUrl').textContent = window.location.origin;
+  gapi.load('client', initGapi);
+  window.onload = initGis;
+
+})();
+</script>
 </body>
 </html>
