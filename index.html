@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finanças · Controle</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel-2: #1f2937;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --info: #38bdf8;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    #loginOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.96);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 760px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    .login-card h1 {
+      margin-top: 0;
+    }
+
+    .login-card a {
+      color: #93c5fd;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #052e16;
+    }
+
+    .btn-secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .status-bar {
+      margin-top: 16px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status-pill strong {
+      color: var(--text);
+    }
+
+    .alert {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      border: 1px solid transparent;
+    }
+
+    .alert.info {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+    }
+
+    .alert.warning {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+    }
+
+    .alert.error {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fecaca;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .metric-title {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .metric-value {
+      font-size: 28px;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 24px 0 16px;
+    }
+
+    .tab-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    .panel h2, .panel h3 {
+      margin-top: 0;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    input, select {
+      width: 100%;
+      background: #0b1220;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .right {
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div id="loginOverlay">
+    <div class="login-card">
+      <h1>Finanças · Controle</h1>
+      <p>Conecte-se com sua conta Google para sincronizar seus dados entre todos os dispositivos.</p>
+
+      <p><strong>⚠️ Configuração necessária:</strong></p>
+      <ol>
+        <li>Crie um projeto no <a href="[console.cloud.google.com](https://console.cloud.google.com/)" target="_blank">Google Cloud Console</a></li>
+        <li>Ative a <strong>Google Sheets API</strong></li>
+        <li>Crie credenciais OAuth 2.0 (Web application)</li>
+        <li>Adicione esta URL em <strong>Authorized JavaScript origins</strong>: <code>[seu-dominio.com](https://seu-dominio.com)</code></li>
+        <li>Substitua as credenciais no código</li>
+      </ol>
+
+      <div class="btn-row">
+        <button id="googleLoginBtn" class="btn-primary">Entrar com Google</button>
+        <button id="localOnlyBtn" class="btn-secondary">Usar apenas local (sem nuvem)</button>
+      </div>
+
+      <p class="small">Seus dados podem ser salvos em uma planilha Google Sheets na sua conta.</p>
+      <div id="loginMessage" class="alert info">Aguardando autenticação...</div>
+    </div>
+  </div>
+
+  <div id="app" class="container hidden">
+    <div class="topbar">
+      <div>
+        <h1 style="margin:0;">Finanças · Controle</h1>
+        <div id="syncLabel" class="small">Sincronizando...</div>
+      </div>
+      <div class="actions">
+        <button id="syncBtn" class="btn-primary">Sincronizar</button>
+        <button id="logoutBtn" class="btn-secondary">Sair do Google</button>
+        <button id="clearBtn" class="btn-danger">Limpar tudo</button>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <div class="status-pill"><strong>Modo:</strong> <span id="modeLabel">Local</span></div>
+      <div class="status-pill"><strong>Sessão:</strong> <span id="sessionLabel">Desconectado</span></div>
+      <div class="status-pill"><strong>Planilha:</strong> <span id="sheetLabel">Não criada</span></div>
+      <div class="status-pill"><strong>Última sync:</strong> <span id="lastSyncLabel">-</span></div>
+    </div>
+
+    <div id="appMessage" class="alert info hidden"></div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="metric-title">📊 Patrimônio</div>
+        <div class="metric-value" id="mPatrimonio">R$ 0,00</div>
+      </div>
+      <div class="card">
+        <div class="metric-title">💰 Saldo Líquido</div>
+        <div class="metric-value" id="mSaldo">R$ 0,00</div>
+      </div>
+      <div class="card">
+        <div class="metric-title">📈 Rentabilidade (Inv.)</div>
+        <div class="metric-value" id="mRentabilidade">0%</div>
+      </div>
+      <div class="card">
+        <div class="metric-title">🔄 Orçamento Exec.</div>
+        <div class="metric-value" id="mOrcamento">0%</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn">Geral</button>
+      <button class="tab-btn">Receitas</button>
+      <button class="tab-btn">Dívidas</button>
+      <button class="tab-btn">Compras</button>
+      <button class="tab-btn">Bens</button>
+      <button class="tab-btn">Investimentos</button>
+      <button class="tab-btn">Empréstimos</button>
+      <button class="tab-btn">Orçamentos</button>
+    </div>
+
+    <div class="panel">
+      <h2>Receitas</h2>
+      <div class="row">
+        <div>
+          <label>Descrição</label>
+          <input id="receitaDescricao" type="text" />
+        </div>
+        <div>
+          <label>Categoria</label>
+          <select id="receitaCategoria">
+            <option>Salário</option>
+            <option>Freelance</option>
+            <option>Investimento</option>
+            <option>Presente</option>
+            <option>Outro</option>
+          </select>
+        </div>
+        <div>
+          <label>Valor (R$)</label>
+          <input id="receitaValor" type="number" step="0.01" />
+        </div>
+        <div>
+          <label>Data</label>
+          <input id="receitaData" type="date" />
+        </div>
+      </div>
+      <button class="btn-primary" onclick="addReceita()">Adicionar</button>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Descrição</th>
+            <th>Categoria</th>
+            <th>Valor</th>
+            <th>Data</th>
+            <th>Ação</th>
+          </tr>
+        </thead>
+        <tbody id="receitasTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="[apis.google.com](https://apis.google.com/js/api.js)"></script>
+  <script src="[accounts.google.com](https://accounts.google.com/gsi/client)" async defer></script>
+  <script>
+    const CLIENT_ID = 'SEU_GOOGLE_CLIENT_ID';
+    const API_KEY = 'SUA_GOOGLE_API_KEY';
+
+    const DISCOVERY_DOC = '[sheets.googleapis.com](https://sheets.googleapis.com/$discovery/rest?version=v4)';
+    const SCOPES = '[googleapis.com](https://www.googleapis.com/auth/spreadsheets)';
+
+    const STORAGE_KEYS = {
+      appData: 'financas_data',
+      accessToken: 'google_access_token',
+      tokenExpire: 'google_token_expire',
+      spreadsheetId: 'financas_spreadsheet_id',
+      lastSync: 'financas_last_sync',
+      useCloud: 'financas_use_cloud'
+    };
+
+    let tokenClient;
+    let gapiInited = false;
+    let gisInited = false;
+    let isSignedIn = false;
+    let useCloud = false;
+    let spreadsheetId = null;
+
+    let data = {
+      receitas: [],
+      dividas: [],
+      compras: [],
+      bens: [],
+      investimentos: [],
+      emprestimos: [],
+      orcamentos: [],
+      updatedAt: null
+    };
+
+    function $(id) {
+      return document.getElementById(id);
+    }
+
+    function showMessage(targetId, text, type = 'info') {
+      const el = $(targetId);
+      el.className = `alert ${type}`;
+      el.textContent = text;
+      el.classList.remove('hidden');
+    }
+
+    function hideMessage(targetId) {
+      $(targetId).classList.add('hidden');
+    }
+
+    function formatCurrency(value) {
+      return Number(value || 0).toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL'
+      });
+    }
+
+    function setLoginVisible(visible) {
+      $('loginOverlay').style.display = visible ? 'flex' : 'none';
+      $('app').classList.toggle('hidden', visible);
+    }
+
+    function updateStatusUI() {
+      $('modeLabel').textContent = useCloud ? 'Nuvem + Local' : 'Apenas local';
+      $('sessionLabel').textContent = isSignedIn ? 'Conectado' : 'Desconectado';
+      $('sheetLabel').textContent = spreadsheetId ? spreadsheetId : 'Não criada';
+      $('lastSyncLabel').textContent = localStorage.getItem(STORAGE_KEYS.lastSync) || '-';
+      $('syncLabel').textContent = useCloud
+        ? 'Sincronização híbrida ativa'
+        : 'Modo local ativo';
+    }
+
+    function saveToLocalStorage() {
+      data.updatedAt = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEYS.appData, JSON.stringify(data));
+      updateStatusUI();
+    }
+
+    function loadFromLocalStorage() {
+      const raw = localStorage.getItem(STORAGE_KEYS.appData);
+      if (!raw) return;
+
+      try {
+        const parsed = JSON.parse(raw);
+        data = {
+          receitas: parsed.receitas || [],
+          dividas: parsed.dividas || [],
+          compras: parsed.compras || [],
+          bens: parsed.bens || [],
+          investimentos: parsed.investimentos || [],
+          emprestimos: parsed.emprestimos || [],
+          orcamentos: parsed.orcamentos || [],
+          updatedAt: parsed.updatedAt || null
+        };
+      } catch (err) {
+        console.error('Erro ao ler localStorage:', err);
+        showMessage('appMessage', 'Erro ao carregar dados locais.', 'error');
+      }
+    }
+
+    function render() {
+      renderReceitas();
+      renderMetrics();
+      updateStatusUI();
+    }
+
+    function renderReceitas() {
+      const tbody = $('receitasTable');
+      tbody.innerHTML = '';
+
+      data.receitas.forEach((item, index) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${escapeHtml(item.descricao || '')}</td>
+          <td>${escapeHtml(item.categoria || '')}</td>
+          <td>${formatCurrency(item.valor || 0)}</td>
+          <td>${escapeHtml(item.data || '')}</td>
+          <td><button class="btn-danger" onclick="removeReceita(${index})">Excluir</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderMetrics() {
+      const totalReceitas = sum(data.receitas, 'valor');
+      const totalDividas = sum(data.dividas, 'valor');
+      const totalCompras = sum(data.compras.filter(c => c.pago), 'valor');
+      const totalBens = sum(data.bens, 'valor');
+      const totalInvestimentos = sum(data.investimentos.filter(i => i.status !== '❌ Vendido'), 'valor');
+      const totalAmortizacoes = 0;
+      const patrimonio = totalBens + totalInvestimentos;
+      const saldo = totalReceitas - totalDividas - totalAmortizacoes - totalCompras;
+      const rentabilidade = 0;
+      const exec = calcOrcamentoExec();
+
+      $('mPatrimonio').textContent = formatCurrency(patrimonio);
+      $('mSaldo').textContent = formatCurrency(saldo);
+      $('mRentabilidade').textContent = `${rentabilidade.toFixed(0)}%`;
+      $('mOrcamento').textContent = `${exec.toFixed(0)}%`;
+    }
+
+    function sum(arr, field) {
+      return (arr || []).reduce((acc, item) => acc + Number(item[field] || 0), 0);
+    }
+
+    function calcOrcamentoExec() {
+      const total = sum(data.orcamentos, 'valor');
+      const executado = sum(data.orcamentos.filter(o => o.executado), 'valor');
+      if (!total) return 0;
+      return (executado / total) * 100;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function addReceita() {
+      const descricao = $('receitaDescricao').value.trim();
+      const categoria = $('receitaCategoria').value;
+      const valor = Number($('receitaValor').value || 0);
+      const dataInput = $('receitaData').value;
+
+      if (!descricao || !valor || !dataInput) {
+        showMessage('appMessage', 'Preencha descrição, valor e data da receita.', 'warning');
+        return;
+      }
+
+      data.receitas.push({
+        descricao,
+        categoria,
+        valor,
+        data: dataInput
+      });
+
+      $('receitaDescricao').value = '';
+      $('receitaValor').value = '';
+      $('receitaData').value = '';
+
+      persistAndSync();
+      hideMessage('appMessage');
+    }
+
+    function removeReceita(index) {
+      data.receitas.splice(index, 1);
+      persistAndSync();
+    }
+
+    function clearAll() {
+      if (!confirm('Tem certeza que deseja apagar todos os dados?')) return;
+      data = {
+        receitas: [],
+        dividas: [],
+        compras: [],
+        bens: [],
+        investimentos: [],
+        emprestimos: [],
+        orcamentos: [],
+        updatedAt: new Date().toISOString()
+      };
+      persistAndSync();
+    }
+
+    async function persistAndSync() {
+      saveToLocalStorage();
+      render();
+
+      if (useCloud && isSignedIn) {
+        try {
+          await syncToSheets();
+          showMessage('appMessage', 'Dados salvos localmente e sincronizados com o Google Sheets.', 'info');
+        } catch (err) {
+          console.error('Falha ao sincronizar com Google Sheets:', err);
+          showMessage(
+            'appMessage',
+            `Os dados foram salvos localmente, mas a sincronização com o Google Sheets falhou. Erro: ${extractGoogleError(err)}`,
+            'warning'
+          );
+        }
+      } else {
+        showMessage('appMessage', 'Dados salvos localmente.', 'info');
+      }
+    }
+
+    function extractGoogleError(err) {
+      if (!err) return 'erro desconhecido';
+      if (err.result && err.result.error && err.result.error.message) return err.result.error.message;
+      if (err.message) return err.message;
+      return JSON.stringify(err);
+    }
+
+    async function gapiLoaded() {
+      await new Promise((resolve) => gapi.load('client', resolve));
+      await gapi.client.init({
+        apiKey: API_KEY,
+        discoveryDocs: [DISCOVERY_DOC]
+      });
+      gapiInited = true;
+      maybeRestoreSession();
+    }
+
+    function gisLoaded() {
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: CLIENT_ID,
+        scope: SCOPES,
+        callback: async (resp) => {
+          if (resp.error) {
+            console.error('Erro OAuth:', resp);
+            showMessage('loginMessage', `Falha na autenticação Google: ${resp.error}`, 'error');
+            return;
+          }
+
+          const expireAt = Date.now() + ((resp.expires_in || 3600) * 1000);
+
+          localStorage.setItem(STORAGE_KEYS.accessToken, resp.access_token);
+          localStorage.setItem(STORAGE_KEYS.tokenExpire, String(expireAt));
+          localStorage.setItem(STORAGE_KEYS.useCloud, 'true');
+
+          gapi.client.setToken({ access_token: resp.access_token });
+
+          isSignedIn = true;
+          useCloud = true;
+
+          try {
+            await ensureSpreadsheet();
+            setLoginVisible(false);
+            updateStatusUI();
+            await bootAppAfterLogin();
+          } catch (err) {
+            console.error('Erro pós-login:', err);
+            showMessage('loginMessage', `Autenticou, mas falhou ao preparar Google Sheets: ${extractGoogleError(err)}`, 'error');
+          }
+        }
+      });
+
+      gisInited = true;
+      maybeRestoreSession();
+    }
+
+    function maybeRestoreSession() {
+      if (!gapiInited || !gisInited) return;
+      checarSessaoExistente();
+    }
+
+    function checarSessaoExistente() {
+      const savedToken = localStorage.getItem(STORAGE_KEYS.accessToken);
+      const expireAt = Number(localStorage.getItem(STORAGE_KEYS.tokenExpire) || 0);
+      const savedSpreadsheetId = localStorage.getItem(STORAGE_KEYS.spreadsheetId);
+      const savedUseCloud = localStorage.getItem(STORAGE_KEYS.useCloud) === 'true';
+
+      loadFromLocalStorage();
+      render();
+
+      if (savedToken && expireAt && Date.now() < expireAt && savedUseCloud) {
+        gapi.client.setToken({ access_token: savedToken });
+        isSignedIn = true;
+        useCloud = true;
+        spreadsheetId = savedSpreadsheetId || null;
+
+        setLoginVisible(false);
+        updateStatusUI();
+        bootAppAfterLogin();
+        return;
+      }
+
+      isSignedIn = false;
+      useCloud = false;
+      spreadsheetId = savedSpreadsheetId || null;
+      setLoginVisible(true);
+      updateStatusUI();
+      showMessage('loginMessage', 'Faça login para sincronizar com Google Sheets ou use apenas modo local.', 'info');
+    }
+
+    async function bootAppAfterLogin() {
+      loadFromLocalStorage();
+      render();
+
+      if (useCloud && isSignedIn) {
+        try {
+          if (!spreadsheetId) {
+            await ensureSpreadsheet();
+          }
+          await loadFromSheets();
+          render();
+          showMessage('appMessage', 'Dados locais carregados. Sincronização com Google Sheets concluída.', 'info');
+        } catch (err) {
+          console.error('Erro ao carregar da nuvem:', err);
+          render();
+          showMessage(
+            'appMessage',
+            `Interface carregada com dados locais. Falha ao buscar dados na nuvem: ${extractGoogleError(err)}`,
+            'warning'
+          );
+        }
+      } else {
+        render();
+      }
+    }
+
+    async function handleGoogleLogin() {
+      if (!gisInited) {
+        showMessage('loginMessage', 'Google Identity Services ainda não inicializado.', 'warning');
+        return;
+      }
+
+      tokenClient.requestAccessToken({ prompt: 'consent' });
+    }
+
+    function handleLocalOnly() {
+      isSignedIn = false;
+      useCloud = false;
+      localStorage.setItem(STORAGE_KEYS.useCloud, 'false');
+      loadFromLocalStorage();
+      render();
+      setLoginVisible(false);
+      updateStatusUI();
+      showMessage('appMessage', 'Modo apenas local ativado.', 'info');
+    }
+
+    function logoutGoogle() {
+      const token = gapi.client.getToken();
+      if (token && token.access_token && window.google && google.accounts && google.accounts.oauth2) {
+        google.accounts.oauth2.revoke(token.access_token, () => {});
+      }
+
+      gapi.client.setToken('');
+      isSignedIn = false;
+      useCloud = false;
+
+      localStorage.removeItem(STORAGE_KEYS.accessToken);
+      localStorage.removeItem(STORAGE_KEYS.tokenExpire);
+      localStorage.setItem(STORAGE_KEYS.useCloud, 'false');
+
+      updateStatusUI();
+      setLoginVisible(true);
+      showMessage('loginMessage', 'Sessão Google encerrada.', 'info');
+    }
+
+    async function ensureSpreadsheet() {
+      spreadsheetId = localStorage.getItem(STORAGE_KEYS.spreadsheetId);
+
+      if (spreadsheetId) {
+        return spreadsheetId;
+      }
+
+      const response = await gapi.client.sheets.spreadsheets.create({
+        properties: {
+          title: 'Financas Controle'
+        },
+        sheets: [
+          { properties: { title: 'Dados' } }
+        ]
+      });
+
+      spreadsheetId = response.result.spreadsheetId;
+      localStorage.setItem(STORAGE_KEYS.spreadsheetId, spreadsheetId);
+
+      await gapi.client.sheets.spreadsheets.values.update({
+        spreadsheetId,
+        range: 'Dados!A1',
+        valueInputOption: 'RAW',
+        resource: {
+          values: [
+            ['json'],
+            [JSON.stringify(data)]
+          ]
+        }
+      });
+
+      updateStatusUI();
+      return spreadsheetId;
+    }
+
+    async function syncToSheets() {
+      saveToLocalStorage();
+
+      if (!isSignedIn || !useCloud) {
+        throw new Error('Usuário não autenticado para sincronização em nuvem.');
+      }
+
+      if (!spreadsheetId) {
+        await ensureSpreadsheet();
+      }
+
+      const token = gapi.client.getToken();
+      if (!token || !token.access_token) {
+        throw new Error('Token OAuth ausente ou inválido.');
+      }
+
+      await gapi.client.sheets.spreadsheets.values.update({
+        spreadsheetId,
+        range: 'Dados!A1',
+        valueInputOption: 'RAW',
+        resource: {
+          values: [
+            ['json'],
+            [JSON.stringify(data)]
+          ]
+        }
+      });
+
+      const stamp = new Date().toLocaleString('pt-BR');
+      localStorage.setItem(STORAGE_KEYS.lastSync, stamp);
+      updateStatusUI();
+      console.log('Sincronização Google Sheets concluída com sucesso.');
+    }
+
+    async function loadFromSheets() {
+      if (!spreadsheetId) {
+        throw new Error('Nenhuma planilha configurada.');
+      }
+
+      const response = await gapi.client.sheets.spreadsheets.values.get({
+        spreadsheetId,
+        range: 'Dados!A2'
+      });
+
+      const rows = response.result.values || [];
+      if (!rows.length || !rows[0] || !rows[0][0]) {
+        console.log('Planilha vazia. Mantendo dados locais.');
+        return;
+      }
+
+      const cloudData = JSON.parse(rows[0][0]);
+
+      if (!cloudData || typeof cloudData !== 'object') {
+        throw new Error('Formato de dados inválido na planilha.');
+      }
+
+      const localTime = data.updatedAt ? new Date(data.updatedAt).getTime() : 0;
+      const cloudTime = cloudData.updatedAt ? new Date(cloudData.updatedAt).getTime() : 0;
+
+      if (cloudTime >= localTime) {
+        data = {
+          receitas: cloudData.receitas || [],
+          dividas: cloudData.dividas || [],
+          compras: cloudData.compras || [],
+          bens: cloudData.bens || [],
+          investimentos: cloudData.investimentos || [],
+          emprestimos: cloudData.emprestimos || [],
+          orcamentos: cloudData.orcamentos || [],
+          updatedAt: cloudData.updatedAt || new Date().toISOString()
+        };
+        saveToLocalStorage();
+        console.log('Dados da nuvem aplicados localmente.');
+      } else {
+        console.log('Dados locais são mais recentes. Enviando para a nuvem.');
+        await syncToSheets();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      $('googleLoginBtn').addEventListener('click', handleGoogleLogin);
+      $('localOnlyBtn').addEventListener('click', handleLocalOnly);
+      $('logoutBtn').addEventListener('click', logoutGoogle);
+      $('syncBtn').addEventListener('click', async () => {
+        try {
+          await persistAndSync();
+        } catch (err) {
+          console.error(err);
+        }
+      });
+      $('clearBtn').addEventListener('click', clearAll);
+
+      loadFromLocalStorage();
+      render();
+
+      if (window.gapi) {
+        gapiLoaded();
+      }
+
+      if (window.google && window.google.accounts) {
+        gisLoaded();
+      } else {
+        const waitGoogle = setInterval(() => {
+          if (window.google && window.google.accounts) {
+            clearInterval(waitGoogle);
+            gisLoaded();
+          }
+        }, 200);
+      }
+    });
+  </script>
+</body>
+</html>
