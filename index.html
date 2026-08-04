@@ -264,10 +264,10 @@
 
       <p><strong>⚠️ Configuração necessária:</strong></p>
       <ol>
-        <li>Crie um projeto no <a href="[console.cloud.google.com](https://console.cloud.google.com/)" target="_blank">Google Cloud Console</a></li>
+        <li>Crie um projeto no <a href="https://console.cloud.google.com/" target="_blank">Google Cloud Console</a></li>
         <li>Ative a <strong>Google Sheets API</strong></li>
         <li>Crie credenciais OAuth 2.0 (Web application)</li>
-        <li>Adicione esta URL em <strong>Authorized JavaScript origins</strong>: <code>[seu-dominio.com](https://seu-dominio.com)</code></li>
+        <li>Adicione esta URL em <strong>Authorized JavaScript origins</strong>: <code>https://seu-dominio.com</code></li>
         <li>Substitua as credenciais no código</li>
       </ol>
 
@@ -376,14 +376,16 @@
     </div>
   </div>
 
-  <script src="[apis.google.com](https://apis.google.com/js/api.js)"></script>
-  <script src="[accounts.google.com](https://accounts.google.com/gsi/client)" async defer></script>
+  <!-- CORREÇÃO: URLs dos scripts do Google -->
+  <script src="https://apis.google.com/js/api.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  
   <script>
-    const CLIENT_ID = 'SEU_GOOGLE_CLIENT_ID';
-    const API_KEY = 'SUA_GOOGLE_API_KEY';
+    const CLIENT_ID = '324033334631-l3seledv6q461le5s80rd172g6kphbte.apps.googleusercontent.com';
+    const API_KEY = 'AIzaSyC9YN8bsIvvbb4_EnJqR0xqT6Wpv_jLpOI';
 
-    const DISCOVERY_DOC = '[sheets.googleapis.com](https://sheets.googleapis.com/$discovery/rest?version=v4)';
-    const SCOPES = '[googleapis.com](https://www.googleapis.com/auth/spreadsheets)';
+    const DISCOVERY_DOC = 'https://sheets.googleapis.com/$discovery/rest?version=v4';
+    const SCOPES = 'https://www.googleapis.com/auth/spreadsheets';
 
     const STORAGE_KEYS = {
       appData: 'financas_data',
